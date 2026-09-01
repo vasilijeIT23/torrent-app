@@ -7,6 +7,8 @@ import threading
 import requests
 from flask import Flask, request, jsonify
 
+import subtitles  # OpenSubtitles integration
+
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -29,7 +31,6 @@ POLL_INTERVAL = int(os.environ.get("POLL_INTERVAL", "10"))
 STATE_FILE = os.environ.get("TRANSFER_STATE_FILE", "transfers.json")
 PORT = int(os.environ.get("PORT", "5001"))
 
-# destination key (app sends this / qBittorrent tag) -> subfolder on the share
 DESTINATIONS = {
     "movies": "movies",
     "shows": "shows",
@@ -41,6 +42,17 @@ _qbit = requests.Session()
 _qbit.headers.update({"Referer": QBIT_URL})
 
 
+# ---------- path safety (everything the app can touch lives under REMOTE_DIR) ----------
+def safe_remote_path(rel):
+    """Resolve a path the app supplied (relative to the share root) and refuse escapes."""
+    root = os.path.realpath(REMOTE_DIR)
+    full = os.path.realpath(os.path.join(root, (rel or "").lstrip("/")))
+    if full != root and not full.startswith(root + os.sep):
+        raise ValueError("path escapes the share root")
+    return full
+
+
+# ---------- qBittorrent ----------
 def qbit_login():
     r = _qbit.post(f"{QBIT_URL}/api/v2/auth/login",
                    data={"username": QBIT_USER, "password": QBIT_PASS}, timeout=10)
@@ -58,6 +70,7 @@ def qbit_request(method, path, **kwargs):
     return r
 
 
+# ---------- transfer state ----------
 _state_lock = threading.Lock()
 
 
@@ -83,7 +96,6 @@ def to_host_path(qbit_path):
 
 
 def dest_dir_for(tags):
-    """Pick the target subfolder from a torrent's tags; fall back to the share root."""
     tagset = {x.strip().lower() for x in (tags or "").split(",") if x.strip()}
     for key, sub in DESTINATIONS.items():
         if key in tagset:
@@ -94,7 +106,7 @@ def dest_dir_for(tags):
 def transfer_files(src, dest_dir):
     if not os.path.exists(src):
         raise FileNotFoundError(src)
-    os.makedirs(dest_dir, exist_ok=True)   # creates movies/ or shows/ on the share if needed
+    os.makedirs(dest_dir, exist_ok=True)
     try:
         subprocess.run(["rsync", "-a", src, dest_dir + "/"], check=True)
     except FileNotFoundError:
@@ -128,8 +140,16 @@ def poll_and_transfer():
                                 "dest": os.path.basename(dest_dir)}
                     save_state(state)
                     try:
-                        transfer_files(to_host_path(t.get("content_path")), dest_dir)
+                        src_host = to_host_path(t.get("content_path"))
+                        transfer_files(src_host, dest_dir)
                         state[h]["transfer"] = "done"
+                        # auto-fetch subtitles for the copy now sitting on the share
+                        if subtitles.subtitles_enabled:
+                            placed = os.path.join(dest_dir, os.path.basename(src_host.rstrip("/")))
+                            sub = subtitles.auto_fetch(placed)
+                            state[h]["subtitle"] = sub.get("subtitle")
+                            if sub.get("remaining") is not None:
+                                state[h]["subs_remaining"] = sub["remaining"]
                     except Exception as e:
                         state[h]["transfer"] = "error"
                         state[h]["error"] = str(e)
@@ -141,9 +161,10 @@ def poll_and_transfer():
         time.sleep(POLL_INTERVAL)
 
 
+# ---------- routes ----------
 @app.get("/health")
 def health():
-    return jsonify(status="ok")
+    return jsonify(status="ok", subtitles=subtitles.subtitles_enabled)
 
 
 @app.get("/destinations")
@@ -206,14 +227,61 @@ def status():
     out = []
     for t in r.json():
         h = t.get("hash")
+        rec = state.get(h, {})
         out.append({
             "name": t.get("name"), "hash": h, "state": t.get("state"),
             "progress": round((t.get("progress") or 0) * 100, 1),
             "dlspeed": t.get("dlspeed"), "eta": t.get("eta"), "size": t.get("size"),
             "tags": t.get("tags"),
-            "transfer": state.get(h, {}).get("transfer", "pending"),
+            "transfer": rec.get("transfer", "pending"),
+            "subtitle": rec.get("subtitle"),
         })
     return jsonify(out)
+
+
+# ---------- subtitles (manual) ----------
+@app.get("/subtitles/search")
+def subtitles_search():
+    if not subtitles.subtitles_enabled:
+        return jsonify(error="subtitles not configured"), 400
+    q = request.args.get("q")
+    lang = request.args.get("lang", subtitles.SUBS_LANG)
+    season = request.args.get("season", type=int)
+    episode = request.args.get("episode", type=int)
+    video_path = request.args.get("video_path")  # relative to the share, optional
+    moviehash = None
+    if video_path:
+        try:
+            moviehash = subtitles.compute_moviehash(safe_remote_path(video_path))
+        except Exception:
+            moviehash = None
+    results = subtitles.search(query=q, languages=lang, moviehash=moviehash,
+                               season=season, episode=episode)
+    return jsonify(results)
+
+
+@app.post("/subtitles/download")
+def subtitles_download():
+    if not subtitles.subtitles_enabled:
+        return jsonify(error="subtitles not configured"), 400
+    data = request.get_json(silent=True) or {}
+    file_id = data.get("file_id")
+    if not file_id:
+        return jsonify(error="missing file_id"), 400
+    lang = (data.get("lang") or subtitles.SUBS_LANG).split(",")[0]
+    fname, content, remaining = subtitles.download(file_id)
+
+    video_path = data.get("video_path")   # relative -> place beside this video
+    target_dir = data.get("target_dir")   # relative -> drop into this folder
+    if video_path:
+        placed = subtitles._place(safe_remote_path(video_path), content, fname, lang)
+    else:
+        d = safe_remote_path(target_dir or "")
+        os.makedirs(d, exist_ok=True)
+        placed = os.path.join(d, fname)
+        with open(placed, "wb") as f:
+            f.write(content)
+    return jsonify(status="downloaded", path=placed, remaining=remaining)
 
 
 if __name__ == "__main__":
