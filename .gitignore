@@ -1,0 +1,16 @@
+# secrets — NEVER commit
+.env
+
+# python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime state (local to each machine)
+transfers.json
+*.tmp
+
+# editor / OS
+.vscode/
+.DS_Store
