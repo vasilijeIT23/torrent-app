@@ -2,6 +2,7 @@
 import threading
 from flask import Flask
 from backend import config
+from backend.core.auth import check_auth, auth_status
 from backend.routes.system import bp as system_bp
 from backend.routes.torrents import bp as torrents_bp
 from backend.routes.subtitles import bp as subtitles_bp
@@ -10,6 +11,7 @@ from backend.services.transfer import poll_and_transfer
 
 def create_app():
     app = Flask(__name__)
+    app.before_request(check_auth)          # shared-secret gate on every request
     app.register_blueprint(system_bp)
     app.register_blueprint(torrents_bp)
     app.register_blueprint(subtitles_bp)
@@ -23,5 +25,6 @@ def start_poller():
 app = create_app()
 
 if __name__ == "__main__":
+    print(auth_status())
     start_poller()
     app.run(host="0.0.0.0", port=config.PORT)
