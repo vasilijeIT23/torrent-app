@@ -1,0 +1,117 @@
+"""TMDB v3 client: multi-search + movie/TV/season detail, with a small TTL cache."""
+import time
+import requests
+from backend import config
+
+BASE = "https://api.themoviedb.org/3"
+
+enabled = bool(config.TMDB_API_KEY)
+
+_cache = {}
+_TTL = 3600  # detail lookups rarely change; cache an hour
+
+
+def _get(path, **params):
+    params["api_key"] = config.TMDB_API_KEY
+    r = requests.get(f"{BASE}{path}", params=params, timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
+def _img(path):
+    return config.TMDB_IMG_BASE + path if path else None
+
+
+def _cached(key, fn):
+    now = time.time()
+    hit = _cache.get(key)
+    if hit and hit[0] > now:
+        return hit[1]
+    val = fn()
+    _cache[key] = (now + _TTL, val)
+    return val
+
+
+def _summary(it, mt=None):
+    mt = mt or it.get("media_type")
+    date = it.get("release_date") or it.get("first_air_date") or ""
+    return {
+        "id": it.get("id"),
+        "media_type": mt,
+        "title": it.get("title") or it.get("name"),
+        "year": (date[:4] or None) if date else None,
+        "overview": it.get("overview"),
+        "poster": _img(it.get("poster_path")),
+        "rating": it.get("vote_average"),
+    }
+
+
+def _cast_and_director(credits):
+    cast = [{"name": c.get("name"), "character": c.get("character")}
+            for c in (credits.get("cast") or [])[:10]]
+    director = next((c.get("name") for c in (credits.get("crew") or [])
+                     if c.get("job") == "Director"), None)
+    return cast, director
+
+
+def search(query):
+    data = _get("/search/multi", query=query, include_adult="false")
+    return [_summary(it) for it in data.get("results", [])
+            if it.get("media_type") in ("movie", "tv")]
+
+
+def movie_detail(movie_id):
+    def fetch():
+        it = _get(f"/movie/{movie_id}", append_to_response="credits,external_ids")
+        cast, director = _cast_and_director(it.get("credits") or {})
+        d = _summary(it, "movie")
+        d.update({
+            "runtime": it.get("runtime"),
+            "genres": [g["name"] for g in it.get("genres", [])],
+            "tagline": it.get("tagline"),
+            "backdrop": _img(it.get("backdrop_path")),
+            "imdb_id": it.get("imdb_id") or (it.get("external_ids") or {}).get("imdb_id"),
+            "director": director,
+            "cast": cast,
+        })
+        return d
+    return _cached(f"movie:{movie_id}", fetch)
+
+
+def tv_detail(tv_id):
+    def fetch():
+        it = _get(f"/tv/{tv_id}", append_to_response="credits,external_ids")
+        cast, _ = _cast_and_director(it.get("credits") or {})
+        d = _summary(it, "tv")
+        d.update({
+            "genres": [g["name"] for g in it.get("genres", [])],
+            "backdrop": _img(it.get("backdrop_path")),
+            "imdb_id": (it.get("external_ids") or {}).get("imdb_id"),
+            "creators": [c.get("name") for c in it.get("created_by", [])],
+            "cast": cast,
+            "number_of_seasons": it.get("number_of_seasons"),
+            "number_of_episodes": it.get("number_of_episodes"),
+            "seasons": [
+                {"season_number": s.get("season_number"), "name": s.get("name"),
+                 "episode_count": s.get("episode_count"), "air_date": s.get("air_date"),
+                 "poster": _img(s.get("poster_path"))}
+                for s in it.get("seasons", [])
+            ],
+        })
+        return d
+    return _cached(f"tv:{tv_id}", fetch)
+
+
+def tv_season(tv_id, season_number):
+    def fetch():
+        it = _get(f"/tv/{tv_id}/season/{season_number}")
+        return {
+            "season_number": it.get("season_number"), "name": it.get("name"),
+            "episodes": [
+                {"episode_number": e.get("episode_number"), "name": e.get("name"),
+                 "overview": e.get("overview"), "air_date": e.get("air_date"),
+                 "runtime": e.get("runtime"), "still": _img(e.get("still_path"))}
+                for e in it.get("episodes", [])
+            ],
+        }
+    return _cached(f"tv:{tv_id}:s:{season_number}", fetch)
