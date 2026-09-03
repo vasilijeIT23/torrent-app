@@ -1,18 +1,22 @@
-"""Transfer service: poll qBittorrent, push finished torrents to the share, fetch subs."""
+"""Transfer service: poll qBittorrent, restructure finished torrents into the
+Jellyfin library on the share (using metadata stored at download-start), fetch subs."""
 import os
 import time
 import shutil
 import subprocess
 from backend import config
 from backend.core import state as state_mod
+from backend.core import naming
 from backend.core.paths import to_host_path
 from backend.clients import qbittorrent
 from backend.clients import opensubtitles
 from backend.services import subtitles as subs_service
 
+VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", ".mpg", ".mpeg"}
+
 
 def dest_dir_for(tags):
-    """Pick the target subfolder from a torrent's tags; fall back to the share root."""
+    """Fallback subfolder from a torrent's tags (used when no metadata is stored)."""
     tagset = {x.strip().lower() for x in (tags or "").split(",") if x.strip()}
     for key, sub in config.DESTINATIONS.items():
         if key in tagset:
@@ -20,18 +24,60 @@ def dest_dir_for(tags):
     return config.REMOTE_DIR
 
 
-def transfer_files(src, dest_dir):
-    if not os.path.exists(src):
-        raise FileNotFoundError(src)
+def _largest_video(path):
+    if os.path.isfile(path):
+        return path if os.path.splitext(path)[1].lower() in VIDEO_EXTS else None
+    best, best_size = None, -1
+    for root, _, files in os.walk(path):
+        for fn in files:
+            if os.path.splitext(fn)[1].lower() in VIDEO_EXTS:
+                fp = os.path.join(root, fn)
+                sz = os.path.getsize(fp)
+                if sz > best_size:
+                    best, best_size = fp, sz
+    return best
+
+
+def _copy(src, dest_path):
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    try:
+        subprocess.run(["rsync", "-a", src, dest_path], check=True)
+    except FileNotFoundError:
+        shutil.copy2(src, dest_path)
+
+
+def _copy_plain(src, dest_dir):
     os.makedirs(dest_dir, exist_ok=True)
     try:
         subprocess.run(["rsync", "-a", src, dest_dir + "/"], check=True)
     except FileNotFoundError:
-        dest = os.path.join(dest_dir, os.path.basename(src.rstrip("/")))
+        d = os.path.join(dest_dir, os.path.basename(src.rstrip("/")))
         if os.path.isdir(src):
-            shutil.copytree(src, dest, dirs_exist_ok=True)
+            shutil.copytree(src, d, dirs_exist_ok=True)
         else:
-            shutil.copy2(src, dest)
+            shutil.copy2(src, d)
+
+
+def place(src_host, meta):
+    """Place the main video using Jellyfin naming from metadata.
+    Returns the placed file path, or None to signal 'fall back to plain copy'."""
+    if not meta:
+        return None
+    video = _largest_video(src_host)
+    if not video:
+        return None
+    ext = os.path.splitext(video)[1]
+    mtype = meta.get("type")
+    if mtype == "movie":
+        rel = naming.movie_path(meta.get("title"), meta.get("year"), ext)
+    elif mtype == "tv" and meta.get("season") is not None and meta.get("episode") is not None:
+        rel = naming.episode_path(meta.get("title"), meta.get("year"),
+                                  meta["season"], meta["episode"], ext)
+    else:
+        return None  # e.g. a season pack — deferred; fall back to plain copy
+    dest = os.path.join(config.REMOTE_DIR, rel)
+    _copy(video, dest)
+    return dest
 
 
 def poll_and_transfer():
@@ -44,31 +90,41 @@ def poll_and_transfer():
                 for t in data:
                     h = t.get("hash")
                     done = (t.get("progress") or 0) >= 1.0
-                    cur = st.get(h, {}).get("transfer")
+                    rec = st.get(h, {})
+                    cur = rec.get("transfer")
                     if not done:
                         if cur != "downloading":
-                            st[h] = {"name": t.get("name"), "transfer": "downloading"}
+                            rec["name"] = t.get("name")
+                            rec["transfer"] = "downloading"
+                            st[h] = rec
                             changed = True
                         continue
                     if cur in ("done", "transferring"):
                         continue
-                    dest_dir = dest_dir_for(t.get("tags"))
-                    st[h] = {"name": t.get("name"), "transfer": "transferring",
-                             "dest": os.path.basename(dest_dir)}
+                    rec["name"] = t.get("name")
+                    rec["transfer"] = "transferring"
+                    st[h] = rec
                     state_mod.save_state(st)
                     try:
                         src_host = to_host_path(t.get("content_path"))
-                        transfer_files(src_host, dest_dir)
-                        st[h]["transfer"] = "done"
+                        placed = place(src_host, rec.get("meta"))
+                        if placed is None:
+                            dest_dir = dest_dir_for(t.get("tags"))
+                            _copy_plain(src_host, dest_dir)
+                            sub_target = os.path.join(dest_dir, os.path.basename(src_host.rstrip("/")))
+                        else:
+                            sub_target = placed
+                        rec["transfer"] = "done"
+                        rec["path"] = placed
                         if opensubtitles.enabled:
-                            placed = os.path.join(dest_dir, os.path.basename(src_host.rstrip("/")))
-                            sub = subs_service.auto_fetch(placed)
-                            st[h]["subtitle"] = sub.get("subtitle")
+                            sub = subs_service.auto_fetch(sub_target)
+                            rec["subtitle"] = sub.get("subtitle")
                             if sub.get("remaining") is not None:
-                                st[h]["subs_remaining"] = sub["remaining"]
+                                rec["subs_remaining"] = sub["remaining"]
                     except Exception as e:
-                        st[h]["transfer"] = "error"
-                        st[h]["error"] = str(e)
+                        rec["transfer"] = "error"
+                        rec["error"] = str(e)
+                    st[h] = rec
                     changed = True
                 if changed:
                     state_mod.save_state(st)
