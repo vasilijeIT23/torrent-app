@@ -6,12 +6,23 @@ bp = Blueprint("library", __name__)
 
 @bp.get("/library/movies")
 def library_movies():
-    return jsonify(library.list_movies())
+    return jsonify(library.get_cached().get("movies", []))
 
 
 @bp.get("/library/shows")
 def library_shows():
-    return jsonify(library.list_shows())
+    return jsonify(library.get_cached().get("shows", []))
+
+
+@bp.post("/library/refresh")
+def library_refresh():
+    started = library.refresh_async()
+    return jsonify(started=started, **library.scan_status())
+
+
+@bp.get("/library/status")
+def library_status():
+    return jsonify(library.scan_status())
 
 
 @bp.get("/library/show/episodes")

@@ -1,14 +1,22 @@
-"""Library service: list movies/shows on the share, enrich via TMDB, detect
-present episodes, locate a movie's video file, and delete items."""
+"""Library service: a cached, TMDB-enriched view of the movies/shows on the share.
+
+Listing reads a JSON cache file (fast). Refresh re-scans the share and rewrites it,
+re-using already-matched entries so repeat scans make few TMDB calls."""
 import os
 import re
+import json
+import time
 import shutil
+import threading
 from backend import config
 from backend.core.paths import safe_remote_path
 from backend.clients import tmdb
 
 _FOLDER_RE = re.compile(r"^(.*?)\s*\((\d{4})\)\s*$")
 _EP_RE = re.compile(r"[Ss](\d{1,2})[Ee](\d{1,2})")
+_JUNK_RE = re.compile(
+    r"\b(19\d\d|20\d\d|1080p|720p|2160p|4k|bluray|web[- ]?dl|webrip|hdrip|"
+    r"brrip|x264|x265|hevc|remux|dvdrip|unrated|extended|proper|repack)\b", re.IGNORECASE)
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", ".mpg", ".mpeg"}
 
 
@@ -19,6 +27,41 @@ def _parse_folder(name):
     return name, None
 
 
+def _clean_title(title):
+    t = (title or "").replace(".", " ").replace("_", " ").replace("-", " ")
+    t = _JUNK_RE.split(t, maxsplit=1)[0]
+    return " ".join(t.split()).strip()
+
+
+def _find(kind, title, year):
+    """TMDB match with fallbacks: year -> no-year -> cleaned-title."""
+    if not tmdb.enabled:
+        return None
+    finder = tmdb.find_movie if kind == "movie" else tmdb.find_tv
+    meta = finder(title, year)
+    if not meta and year:
+        meta = finder(title, None)
+    if not meta:
+        ct = _clean_title(title)
+        if ct and ct.lower() != (title or "").lower():
+            meta = finder(ct, None)
+    return meta
+
+
+def _enrich(folder, kind):
+    title, year = _parse_folder(folder)
+    meta = _find(kind, title, year)
+    sub = "movies" if kind == "movie" else "shows"
+    return {
+        "folder": folder,
+        "path": os.path.join(sub, folder),
+        "title": (meta or {}).get("title") or title,
+        "year": (meta or {}).get("year") or year,
+        "poster": (meta or {}).get("poster"),
+        "tmdb_id": (meta or {}).get("id"),
+    }
+
+
 def _subdirs(sub):
     base = os.path.join(config.REMOTE_DIR, sub)
     if not os.path.isdir(base):
@@ -26,40 +69,78 @@ def _subdirs(sub):
     return sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)))
 
 
-def list_movies():
+def _load_cache():
+    try:
+        with open(config.LIBRARY_CACHE_FILE) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"movies": [], "shows": [], "updated": None}
+
+
+def _save_cache(c):
+    tmp = config.LIBRARY_CACHE_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, indent=2)
+    os.replace(tmp, config.LIBRARY_CACHE_FILE)
+
+
+_scan_lock = threading.Lock()
+_scan_state = {"active": False, "updated": None}
+
+
+def refresh_async():
+    """Kick off a scan in the background; returns False if one is already running."""
+    with _scan_lock:
+        if _scan_state["active"]:
+            return False
+        _scan_state["active"] = True
+
+    def _run():
+        try:
+            c = scan_and_cache()
+            _scan_state["updated"] = c["updated"]
+        except Exception as e:
+            print("library scan error:", e)
+        finally:
+            _scan_state["active"] = False
+
+    threading.Thread(target=_run, daemon=True).start()
+    return True
+
+
+def scan_status():
+    return {"scanning": _scan_state["active"], "updated": _scan_state["updated"]}
+
+
+def _scan_kind(sub, kind, prev_by_folder):
     out = []
-    for folder in _subdirs("movies"):
-        title, year = _parse_folder(folder)
-        meta = tmdb.find_movie(title, year) if tmdb.enabled else None
-        out.append({
-            "folder": folder,
-            "path": os.path.join("movies", folder),
-            "title": (meta or {}).get("title") or title,
-            "year": (meta or {}).get("year") or year,
-            "poster": (meta or {}).get("poster"),
-            "tmdb_id": (meta or {}).get("id"),
-        })
+    for folder in _subdirs(sub):
+        prev = prev_by_folder.get(folder)
+        if prev and prev.get("tmdb_id"):
+            out.append(prev)               # already matched -> keep, no TMDB call
+        else:
+            out.append(_enrich(folder, kind))  # new or unmatched -> (re)try TMDB
     return out
 
 
-def list_shows():
-    out = []
-    for folder in _subdirs("shows"):
-        title, year = _parse_folder(folder)
-        meta = tmdb.find_tv(title, year) if tmdb.enabled else None
-        out.append({
-            "folder": folder,
-            "path": os.path.join("shows", folder),
-            "title": (meta or {}).get("title") or title,
-            "year": (meta or {}).get("year") or year,
-            "poster": (meta or {}).get("poster"),
-            "tmdb_id": (meta or {}).get("id"),
-        })
-    return out
+def scan_and_cache():
+    cache = _load_cache()
+    prev_m = {e["folder"]: e for e in cache.get("movies", [])}
+    prev_s = {e["folder"]: e for e in cache.get("shows", [])}
+    cache = {
+        "movies": _scan_kind("movies", "movie", prev_m),
+        "shows": _scan_kind("shows", "tv", prev_s),
+        "updated": time.time(),
+    }
+    _save_cache(cache)
+    return cache
+
+
+def get_cached():
+    return _load_cache()   # fast; returns empty if never scanned -- refresh populates it
 
 
 def present_episodes(show_folder):
-    """Which (season, episode) pairs exist on disk for a show."""
     base = safe_remote_path(os.path.join("shows", show_folder))
     present = []
     if os.path.isdir(base):
@@ -73,7 +154,6 @@ def present_episodes(show_folder):
 
 
 def find_movie_video(movie_folder):
-    """Relative path to a movie's video file (for subtitle operations)."""
     base = safe_remote_path(os.path.join("movies", movie_folder))
     if os.path.isdir(base):
         for root, _, files in os.walk(base):
@@ -91,3 +171,4 @@ def delete(rel_path):
         shutil.rmtree(full)
     else:
         os.remove(full)
+    scan_and_cache()   # keep the cache in sync after a delete

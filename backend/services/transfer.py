@@ -11,6 +11,7 @@ from backend.core.paths import to_host_path
 from backend.clients import qbittorrent
 from backend.clients import opensubtitles
 from backend.services import subtitles as subs_service
+from backend.services import library
 
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", ".mpg", ".mpeg"}
 
@@ -121,6 +122,10 @@ def poll_and_transfer():
                             rec["subtitle"] = sub.get("subtitle")
                             if sub.get("remaining") is not None:
                                 rec["subs_remaining"] = sub["remaining"]
+                        try:
+                            library.refresh_async()
+                        except Exception as le:
+                            print("library refresh error:", le)
                     except Exception as e:
                         rec["transfer"] = "error"
                         rec["error"] = str(e)

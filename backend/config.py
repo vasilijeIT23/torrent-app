@@ -26,6 +26,7 @@ HOST_DOWNLOAD_ROOT = os.environ.get("HOST_DOWNLOAD_ROOT", "/srv/torrents/downloa
 REMOTE_DIR = os.environ.get("REMOTE_DIR", "/srv/torrents/remote")
 POLL_INTERVAL = int(os.environ.get("POLL_INTERVAL", "10"))
 STATE_FILE = os.environ.get("TRANSFER_STATE_FILE", "transfers.json")
+LIBRARY_CACHE_FILE = os.environ.get("LIBRARY_CACHE_FILE", "library.json")
 PORT = int(os.environ.get("PORT", "5001"))
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", "")  # shared secret; empty = auth off
 TMDB_API_KEY = "7b5ac2b3faecb75990f98cf933706153"
