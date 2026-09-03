@@ -115,3 +115,21 @@ def tv_season(tv_id, season_number):
             ],
         }
     return _cached(f"tv:{tv_id}:s:{season_number}", fetch)
+
+
+def find_movie(title, year=None):
+    params = {"query": title}
+    if year:
+        params["year"] = year
+    data = _get("/search/movie", **params)
+    results = data.get("results") or []
+    return _summary(results[0], "movie") if results else None
+
+
+def find_tv(title, year=None):
+    params = {"query": title}
+    if year:
+        params["first_air_date_year"] = year
+    data = _get("/search/tv", **params)
+    results = data.get("results") or []
+    return _summary(results[0], "tv") if results else None
