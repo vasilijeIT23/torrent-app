@@ -1,16 +1,30 @@
-# --- Prowlarr + qBittorrent (use localhost when running on the mini PC) ---
+# ---- Prowlarr ----
 PROWLARR_URL=http://localhost:9696
 PROWLARR_API_KEY=your_prowlarr_api_key
+
+# ---- qBittorrent ----
 QBIT_URL=http://localhost:8080
 QBIT_USER=admin
 QBIT_PASS=your_qbittorrent_password
 QBIT_CATEGORY=torrent-app
 
-# --- paths + transfer (step 3) ---
-QBIT_DOWNLOAD_ROOT=/downloads              # path qBittorrent reports (its container view)
-HOST_DOWNLOAD_ROOT=/srv/torrents/downloads # same files as the backend sees them on the host
-REMOTE_DIR=/srv/torrents/remote            # the mounted Samba share
-POLL_INTERVAL=10                           # seconds between completion checks
+# ---- paths + transfer ----
+QBIT_DOWNLOAD_ROOT=/downloads
+HOST_DOWNLOAD_ROOT=/srv/torrents/downloads
+REMOTE_DIR=/srv/torrents/remote
+POLL_INTERVAL=10
+PORT=5000
 
-# --- misc ---
-PORT=5000                                  # change if 5000 is taken
+# ---- auth (empty = auth OFF for dev; set to require a token) ----
+AUTH_TOKEN=
+
+# ---- TMDB (Phase 1 — movie/show metadata) ----
+TMDB_API_KEY=7b5ac2b3faecb75990f98cf933706153
+TMDB_IMG_BASE=https://image.tmdb.org/t/p/w500
+
+# ---- OpenSubtitles ----
+OS_API_KEY=
+OS_USERNAME=
+OS_PASSWORD=
+OS_USER_AGENT=TorrentRemote/1.0
+SUBS_LANG=en

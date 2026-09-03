@@ -26,6 +26,51 @@ def search():
     return jsonify(results)
 
 
+_SUB_HINT = ("multi", "msub", "subbed", "subs", "vostfr", "esub", "hardsub", "softsub")
+
+
+def _subs_hint(name):
+    low = (name or "").lower()
+    return any(k in low for k in _SUB_HINT)
+
+
+@bp.get("/torrents/search")
+def torrents_search():
+    """Targeted search driven by TMDB metadata (title/year, or show + season/episode)."""
+    title = request.args.get("title", "").strip()
+    if not title:
+        return jsonify(error="missing title"), 400
+    year = request.args.get("year")
+    mtype = request.args.get("type", "movie")
+    season = request.args.get("season", type=int)
+    episode = request.args.get("episode", type=int)
+
+    if mtype == "tv" and season is not None and episode is not None:
+        query = f"{title} S{season:02d}E{episode:02d}"
+    elif mtype == "tv" and season is not None:
+        query = f"{title} S{season:02d}"
+    elif year:
+        query = f"{title} {year}"
+    else:
+        query = title
+
+    results = []
+    for it in prowlarr.search(query):
+        if it.get("protocol") and it["protocol"] != "torrent":
+            continue
+        name = it.get("title") or ""
+        results.append({
+            "title": name, "size": it.get("size"),
+            "seeders": it.get("seeders"), "leechers": it.get("leechers"),
+            "indexer": it.get("indexer"),
+            "magnetUrl": it.get("magnetUrl"), "downloadUrl": it.get("downloadUrl"),
+            "infoUrl": it.get("infoUrl"),
+            "hasSubs": _subs_hint(name),
+        })
+    results.sort(key=lambda x: (x["seeders"] or 0), reverse=True)
+    return jsonify(query=query, results=results)
+
+
 @bp.post("/download")
 def download():
     data = request.get_json(silent=True) or {}
