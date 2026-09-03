@@ -26,9 +26,16 @@ def request(method, path, **kwargs):
 
 
 def add(add_data, files=None):
-    if files:
-        return request("POST", "/api/v2/torrents/add", files=files, data=add_data)
-    return request("POST", "/api/v2/torrents/add", data=add_data)
+    """Add a torrent. A 409 means it is already present -- treat that as success."""
+    url = f"{config.QBIT_URL}/api/v2/torrents/add"
+    r = _session.request("POST", url, timeout=30, data=add_data, files=files)
+    if r.status_code == 403:
+        login()
+        r = _session.request("POST", url, timeout=30, data=add_data, files=files)
+    if r.status_code == 409:
+        return r  # already in qBittorrent -- fine, we'll read its files by hash
+    r.raise_for_status()
+    return r
 
 
 def info(category):

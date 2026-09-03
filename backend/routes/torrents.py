@@ -137,18 +137,9 @@ def torrents_start():
     if tags:
         add_data["tags"] = tags
 
-    infohash = None
-    if magnet:
-        infohash = torrentid.infohash_from_magnet(magnet)
-        add_data["urls"] = magnet
-        qbittorrent.add(add_data)
-    elif torrent_url:
-        tr = requests.get(torrent_url, timeout=30)
-        tr.raise_for_status()
-        infohash = torrentid.infohash_from_torrent(tr.content)
-        qbittorrent.add(add_data, files={"torrents": ("file.torrent", tr.content)})
-    else:
+    if not magnet and not torrent_url:
         return jsonify(error="provide magnetUrl or downloadUrl"), 400
+    infohash = _add_and_hash(add_data, magnet, torrent_url)
 
     if infohash:
         with state_mod.state_lock():
@@ -179,6 +170,41 @@ def _dest_tag(meta, data):
     return dest if dest in config.DESTINATIONS else ""
 
 
+def _add_via_magnet(add_data, magnet):
+    add_data["urls"] = magnet
+    qbittorrent.add(add_data)
+    return torrentid.infohash_from_magnet(magnet)
+
+
+def _add_and_hash(add_data, magnet, torrent_url):
+    """Add a torrent to qBittorrent and return its infohash.
+
+    Prowlarr wraps most indexers' downloads in a proxy http URL that may either
+    return .torrent bytes OR 302-redirect to a real magnet:. And its magnetUrl
+    field is usually that same proxy, not a raw magnet. So: use a real magnet if
+    we already have one; otherwise fetch the proxy WITHOUT following redirects and
+    branch on what comes back."""
+    if magnet and magnet.startswith("magnet:"):
+        return _add_via_magnet(add_data, magnet)
+
+    url = torrent_url or magnet
+    if not url:
+        return None
+
+    r = requests.get(url, timeout=30, allow_redirects=False)
+    # redirect to a magnet: -> add by magnet
+    if r.is_redirect or r.status_code in (301, 302, 303, 307, 308):
+        location = r.headers.get("Location", "")
+        if location.startswith("magnet:"):
+            return _add_via_magnet(add_data, location)
+        # redirect to another http(s) location -> follow it once for the torrent
+        r = requests.get(location, timeout=30)
+    r.raise_for_status()
+    infohash = torrentid.infohash_from_torrent(r.content)
+    qbittorrent.add(add_data, files={"torrents": ("file.torrent", r.content)})
+    return infohash
+
+
 @bp.post("/torrents/inspect")
 def torrents_inspect():
     """Add the torrent paused, wait for its file list, and return it (nothing pre-selected)."""
@@ -192,17 +218,11 @@ def torrents_inspect():
     if tag:
         add_data["tags"] = tag
 
-    if magnet:
-        infohash = torrentid.infohash_from_magnet(magnet)
-        add_data["urls"] = magnet
-        qbittorrent.add(add_data)
-    elif torrent_url:
-        tr = requests.get(torrent_url, timeout=30)
-        tr.raise_for_status()
-        infohash = torrentid.infohash_from_torrent(tr.content)
-        qbittorrent.add(add_data, files={"torrents": ("file.torrent", tr.content)})
-    else:
+    if not magnet and not torrent_url:
         return jsonify(error="provide magnetUrl or downloadUrl"), 400
+    infohash = _add_and_hash(add_data, magnet, torrent_url)
+    if not infohash:
+        return jsonify(error="could not determine torrent infohash"), 400
 
     if infohash:
         with state_mod.state_lock():
