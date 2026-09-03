@@ -1,3 +1,4 @@
+import time
 from flask import Blueprint, request, jsonify
 import requests
 from backend import config
@@ -159,3 +160,102 @@ def torrents_start():
             state_mod.save_state(st)
 
     return jsonify(status="added", hash=infohash, dest=tags or "root")
+
+
+_INSPECT_TIMEOUT = 20  # seconds to wait for magnet metadata
+
+
+def _meta_from(data):
+    return {
+        "type": data.get("type"), "title": data.get("title"), "year": data.get("year"),
+        "season": data.get("season"), "episode": data.get("episode"),
+    }
+
+
+def _dest_tag(meta, data):
+    dest = (data.get("dest") or "").strip().lower()
+    if not dest:
+        dest = {"movie": "movies", "tv": "shows"}.get(meta.get("type"), "")
+    return dest if dest in config.DESTINATIONS else ""
+
+
+@bp.post("/torrents/inspect")
+def torrents_inspect():
+    """Add the torrent paused, wait for its file list, and return it (nothing pre-selected)."""
+    data = request.get_json(silent=True) or {}
+    magnet = data.get("magnetUrl")
+    torrent_url = data.get("downloadUrl")
+    meta = _meta_from(data)
+    tag = _dest_tag(meta, data)
+
+    add_data = {"category": config.QBIT_CATEGORY, "paused": "true", "stopped": "true"}
+    if tag:
+        add_data["tags"] = tag
+
+    if magnet:
+        infohash = torrentid.infohash_from_magnet(magnet)
+        add_data["urls"] = magnet
+        qbittorrent.add(add_data)
+    elif torrent_url:
+        tr = requests.get(torrent_url, timeout=30)
+        tr.raise_for_status()
+        infohash = torrentid.infohash_from_torrent(tr.content)
+        qbittorrent.add(add_data, files={"torrents": ("file.torrent", tr.content)})
+    else:
+        return jsonify(error="provide magnetUrl or downloadUrl"), 400
+
+    if infohash:
+        with state_mod.state_lock():
+            st = state_mod.load_state()
+            rec = st.get(infohash, {})
+            rec["meta"] = meta
+            rec["transfer"] = "inspecting"
+            st[infohash] = rec
+            state_mod.save_state(st)
+
+    # wait for metadata (magnets need peers first)
+    files = []
+    for _ in range(_INSPECT_TIMEOUT):
+        try:
+            files = qbittorrent.files(infohash)
+        except Exception:
+            files = []
+        if files:
+            break
+        time.sleep(1)
+
+    if not files:
+        return jsonify(hash=infohash, ready=False, files=[])
+
+    out = [{"id": i, "name": f.get("name"), "size": f.get("size")} for i, f in enumerate(files)]
+    return jsonify(hash=infohash, ready=True, files=out)
+
+
+@bp.post("/torrents/commit")
+def torrents_commit():
+    """Keep only the ticked files, skip the rest, and start the download."""
+    data = request.get_json(silent=True) or {}
+    h = data.get("hash")
+    selected = data.get("selected") or []
+    if not h:
+        return jsonify(error="missing hash"), 400
+    if not selected:
+        return jsonify(error="select at least one file"), 400
+
+    files = qbittorrent.files(h)
+    all_ids = list(range(len(files)))
+    keep = set(selected)
+    unwanted = [i for i in all_ids if i not in keep]
+
+    qbittorrent.set_priority(h, unwanted, 0)   # 0 = do not download
+    qbittorrent.set_priority(h, list(keep), 1)  # 1 = normal
+    qbittorrent.resume(h)
+
+    with state_mod.state_lock():
+        st = state_mod.load_state()
+        rec = st.get(h, {})
+        rec["transfer"] = "downloading"
+        st[h] = rec
+        state_mod.save_state(st)
+
+    return jsonify(status="started", hash=h, downloading=len(keep), skipped=len(unwanted))

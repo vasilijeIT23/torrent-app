@@ -33,3 +33,26 @@ def add(add_data, files=None):
 
 def info(category):
     return request("GET", "/api/v2/torrents/info", params={"category": category}).json()
+
+
+def files(hashval):
+    return request("GET", "/api/v2/torrents/files", params={"hash": hashval}).json()
+
+
+def set_priority(hashval, ids, priority):
+    if not ids:
+        return None
+    id_str = "|".join(str(i) for i in ids)
+    return request("POST", "/api/v2/torrents/filePrio",
+                   data={"hash": hashval, "id": id_str, "priority": priority})
+
+
+def resume(hashval):
+    # 4.x uses /resume, 5.x uses /start -- try both
+    last = None
+    for path in ("/api/v2/torrents/resume", "/api/v2/torrents/start"):
+        try:
+            return request("POST", path, data={"hashes": hashval})
+        except Exception as e:
+            last = e
+    raise RuntimeError(f"could not resume torrent: {last}")
