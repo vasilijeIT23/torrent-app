@@ -123,7 +123,28 @@ def _scan_kind(sub, kind, prev_by_folder):
     return out
 
 
+def _fold_loose_files(sub):
+    """Move any loose video file in movies/ or shows/ root into its own folder
+    (named after the file), taking same-stem sidecars (e.g. .en.srt) with it,
+    so the library always sees it as an item."""
+    base = os.path.join(config.REMOTE_DIR, sub)
+    if not os.path.isdir(base):
+        return
+    for name in sorted(os.listdir(base)):
+        full = os.path.join(base, name)
+        if os.path.isfile(full) and os.path.splitext(name)[1].lower() in VIDEO_EXTS:
+            stem = os.path.splitext(name)[0]
+            folder = os.path.join(base, stem)
+            os.makedirs(folder, exist_ok=True)
+            for f in list(os.listdir(base)):
+                fp = os.path.join(base, f)
+                if os.path.isfile(fp) and (f == name or f.startswith(stem + ".")):
+                    shutil.move(fp, os.path.join(folder, f))
+
+
 def scan_and_cache():
+    _fold_loose_files("movies")
+    _fold_loose_files("shows")
     cache = _load_cache()
     prev_m = {e["folder"]: e for e in cache.get("movies", [])}
     prev_s = {e["folder"]: e for e in cache.get("shows", [])}
@@ -171,4 +192,4 @@ def delete(rel_path):
         shutil.rmtree(full)
     else:
         os.remove(full)
-    scan_and_cache()   # keep the cache in sync after a delete
+    scan_and_cache()   # keep the cache in sync after a deletes
