@@ -48,3 +48,14 @@ def subtitles_download():
         with open(placed, "wb") as f:
             f.write(content)
     return jsonify(status="downloaded", path=placed, remaining=remaining)
+
+
+@bp.get("/subtitles/existing")
+def subtitles_existing():
+    vp = request.args.get("video_path")
+    if not vp:
+        return jsonify(error="missing video_path"), 400
+    sidecar = subs.existing_langs(vp)
+    embedded = subs.embedded_langs(vp)
+    combined = sorted(set(sidecar) | set(embedded))
+    return jsonify(languages=combined, sidecar=sidecar, embedded=embedded)

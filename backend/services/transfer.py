@@ -1,5 +1,5 @@
 """Transfer service: poll qBittorrent, restructure finished torrents into the
-Jellyfin library on the share (using metadata stored at download-start), fetch subs."""
+Jellyfin library on the share, fetch subs. Every download is placed inside a folder."""
 import os
 import time
 import shutil
@@ -17,7 +17,6 @@ VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", "
 
 
 def dest_dir_for(tags):
-    """Fallback subfolder from a torrent's tags (used when no metadata is stored)."""
     tagset = {x.strip().lower() for x in (tags or "").split(",") if x.strip()}
     for key, sub in config.DESTINATIONS.items():
         if key in tagset:
@@ -39,7 +38,7 @@ def _largest_video(path):
     return best
 
 
-def _copy(src, dest_path):
+def _copy_file(src, dest_path):
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     try:
         subprocess.run(["rsync", "-a", src, dest_path], check=True)
@@ -47,37 +46,47 @@ def _copy(src, dest_path):
         shutil.copy2(src, dest_path)
 
 
-def _copy_plain(src, dest_dir):
-    os.makedirs(dest_dir, exist_ok=True)
+def _copy_tree(src, dest_dir):
+    os.makedirs(os.path.dirname(dest_dir), exist_ok=True)
     try:
-        subprocess.run(["rsync", "-a", src, dest_dir + "/"], check=True)
+        subprocess.run(["rsync", "-a", src.rstrip("/") + "/", dest_dir + "/"], check=True)
     except FileNotFoundError:
-        d = os.path.join(dest_dir, os.path.basename(src.rstrip("/")))
-        if os.path.isdir(src):
-            shutil.copytree(src, d, dirs_exist_ok=True)
-        else:
-            shutil.copy2(src, d)
+        shutil.copytree(src, dest_dir, dirs_exist_ok=True)
 
 
-def place(src_host, meta):
-    """Place the main video using Jellyfin naming from metadata.
-    Returns the placed file path, or None to signal 'fall back to plain copy'."""
-    if not meta:
-        return None
+def place(src_host, meta, fallback_dir):
+    """Place the finished content on the share. ALWAYS returns a path inside a folder.
+
+    - With metadata: Jellyfin-named single video (movies/Title (Year)/... or shows/.../S..E..).
+    - Fallback (no usable metadata): a folder torrent is copied as its folder; a LOOSE
+      file is wrapped in a folder named after the file so the library always sees it."""
     video = _largest_video(src_host)
-    if not video:
-        return None
-    ext = os.path.splitext(video)[1]
-    mtype = meta.get("type")
-    if mtype == "movie":
-        rel = naming.movie_path(meta.get("title"), meta.get("year"), ext)
-    elif mtype == "tv" and meta.get("season") is not None and meta.get("episode") is not None:
-        rel = naming.episode_path(meta.get("title"), meta.get("year"),
-                                  meta["season"], meta["episode"], ext)
-    else:
-        return None  # e.g. a season pack — deferred; fall back to plain copy
-    dest = os.path.join(config.REMOTE_DIR, rel)
-    _copy(video, dest)
+
+    if meta and video:
+        ext = os.path.splitext(video)[1]
+        mtype = meta.get("type")
+        rel = None
+        if mtype == "movie":
+            rel = naming.movie_path(meta.get("title"), meta.get("year"), ext)
+        elif mtype == "tv" and meta.get("season") is not None and meta.get("episode") is not None:
+            rel = naming.episode_path(meta.get("title"), meta.get("year"),
+                                      meta["season"], meta["episode"], ext)
+        if rel:
+            dest = os.path.join(config.REMOTE_DIR, rel)
+            _copy_file(video, dest)
+            return dest
+
+    # ---- fallback: guarantee a folder ----
+    if os.path.isdir(src_host):
+        dest_dir = os.path.join(fallback_dir, os.path.basename(src_host.rstrip("/")))
+        _copy_tree(src_host, dest_dir)
+        return _largest_video(dest_dir) or dest_dir
+
+    # loose single file -> wrap in a folder named after its stem
+    fname = os.path.basename(src_host)
+    stem = os.path.splitext(fname)[0]
+    dest = os.path.join(fallback_dir, stem, fname)
+    _copy_file(src_host, dest)
     return dest
 
 
@@ -108,17 +117,11 @@ def poll_and_transfer():
                     state_mod.save_state(st)
                     try:
                         src_host = to_host_path(t.get("content_path"))
-                        placed = place(src_host, rec.get("meta"))
-                        if placed is None:
-                            dest_dir = dest_dir_for(t.get("tags"))
-                            _copy_plain(src_host, dest_dir)
-                            sub_target = os.path.join(dest_dir, os.path.basename(src_host.rstrip("/")))
-                        else:
-                            sub_target = placed
+                        placed = place(src_host, rec.get("meta"), dest_dir_for(t.get("tags")))
                         rec["transfer"] = "done"
                         rec["path"] = placed
                         if opensubtitles.enabled:
-                            sub = subs_service.auto_fetch(sub_target)
+                            sub = subs_service.auto_fetch(placed)
                             rec["subtitle"] = sub.get("subtitle")
                             if sub.get("remaining") is not None:
                                 rec["subs_remaining"] = sub["remaining"]

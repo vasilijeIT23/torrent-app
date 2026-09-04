@@ -11,12 +11,14 @@ import threading
 from backend import config
 from backend.core.paths import safe_remote_path
 from backend.clients import tmdb
+from backend.core import naming
 
-_FOLDER_RE = re.compile(r"^(.*?)\s*\((\d{4})\)\s*$")
+_FOLDER_RE = re.compile(r"^(.*?)\((\d{4})\)")
 _EP_RE = re.compile(r"[Ss](\d{1,2})[Ee](\d{1,2})")
 _JUNK_RE = re.compile(
     r"\b(19\d\d|20\d\d|1080p|720p|2160p|4k|bluray|web[- ]?dl|webrip|hdrip|"
     r"brrip|x264|x265|hevc|remux|dvdrip|unrated|extended|proper|repack)\b", re.IGNORECASE)
+SUB_EXTS = {".srt", ".ass", ".ssa", ".sub", ".vtt"}
 VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", ".mpg", ".mpeg"}
 
 
@@ -24,7 +26,9 @@ def _parse_folder(name):
     m = _FOLDER_RE.match(name)
     if m:
         return m.group(1).strip(), m.group(2)
-    return name, None
+    # no (year): drop any [..]/(..) junk groups and use what's left
+    cleaned = re.sub(r"[\[(][^\])]*[\])]", "", name).strip()
+    return (cleaned or name), None
 
 
 def _clean_title(title):
@@ -88,7 +92,7 @@ _scan_lock = threading.Lock()
 _scan_state = {"active": False, "updated": None}
 
 
-def refresh_async():
+def refresh_async(force=False):
     """Kick off a scan in the background; returns False if one is already running."""
     with _scan_lock:
         if _scan_state["active"]:
@@ -97,7 +101,7 @@ def refresh_async():
 
     def _run():
         try:
-            c = scan_and_cache()
+            c = scan_and_cache(force)
             _scan_state["updated"] = c["updated"]
         except Exception as e:
             print("library scan error:", e)
@@ -112,14 +116,14 @@ def scan_status():
     return {"scanning": _scan_state["active"], "updated": _scan_state["updated"]}
 
 
-def _scan_kind(sub, kind, prev_by_folder):
+def _scan_kind(sub, kind, prev_by_folder, force=False):
     out = []
     for folder in _subdirs(sub):
         prev = prev_by_folder.get(folder)
-        if prev and prev.get("tmdb_id"):
+        if not force and prev and prev.get("tmdb_id"):
             out.append(prev)               # already matched -> keep, no TMDB call
         else:
-            out.append(_enrich(folder, kind))  # new or unmatched -> (re)try TMDB
+            out.append(_enrich(folder, kind))  # new/unmatched/forced -> (re)try TMDB
     return out
 
 
@@ -142,17 +146,71 @@ def _fold_loose_files(sub):
                     shutil.move(fp, os.path.join(folder, f))
 
 
-def scan_and_cache():
+def _canonical_name(kind, title, year):
+    return naming.movie_folder(title, year) if kind == "movie" else naming.series_folder(title, year)
+
+
+def _rename_inside(folder_path, new_base):
+    """Rename the largest video + its sidecar subs to <new_base>.<ext> (movies)."""
+    video, best = None, -1
+    for root, _, files in os.walk(folder_path):
+        for fn in files:
+            if os.path.splitext(fn)[1].lower() in VIDEO_EXTS:
+                fp = os.path.join(root, fn)
+                sz = os.path.getsize(fp)
+                if sz > best:
+                    best, video = sz, fp
+    if not video:
+        return
+    d = os.path.dirname(video)
+    old_base = os.path.splitext(os.path.basename(video))[0]
+    if old_base == new_base:
+        return
+    ext = os.path.splitext(video)[1]
+    new_video = os.path.join(d, new_base + ext)
+    if not os.path.exists(new_video):
+        os.rename(video, new_video)
+    for f in list(os.listdir(d)):
+        if f.startswith(old_base + ".") and os.path.splitext(f)[1].lower() in SUB_EXTS:
+            suffix = f[len(old_base):]          # e.g. ".en.srt"
+            tgt = os.path.join(d, new_base + suffix)
+            if not os.path.exists(tgt):
+                os.rename(os.path.join(d, f), tgt)
+
+
+def _normalize(sub, kind, entry):
+    """Rename a matched folder (and, for movies, its inner files) to canonical
+    'Title (Year)'. No-op for unmatched entries, already-canonical names, or collisions."""
+    if not entry.get("tmdb_id"):
+        return entry
+    canon = _canonical_name(kind, entry.get("title"), entry.get("year"))
+    cur = entry.get("folder")
+    if not canon or canon == cur:
+        return entry
+    base = os.path.join(config.REMOTE_DIR, sub)
+    old_path = os.path.join(base, cur)
+    new_path = os.path.join(base, canon)
+    if not os.path.isdir(old_path) or os.path.exists(new_path):
+        return entry
+    try:
+        if kind == "movie":
+            _rename_inside(old_path, canon)
+        os.rename(old_path, new_path)
+    except OSError as e:
+        print("normalize rename failed:", e)
+        return entry
+    return {**entry, "folder": canon, "path": os.path.join(sub, canon)}
+
+
+def scan_and_cache(force=False):
     _fold_loose_files("movies")
     _fold_loose_files("shows")
     cache = _load_cache()
     prev_m = {e["folder"]: e for e in cache.get("movies", [])}
     prev_s = {e["folder"]: e for e in cache.get("shows", [])}
-    cache = {
-        "movies": _scan_kind("movies", "movie", prev_m),
-        "shows": _scan_kind("shows", "tv", prev_s),
-        "updated": time.time(),
-    }
+    movies = [_normalize("movies", "movie", e) for e in _scan_kind("movies", "movie", prev_m, force)]
+    shows = [_normalize("shows", "tv", e) for e in _scan_kind("shows", "tv", prev_s, force)]
+    cache = {"movies": movies, "shows": shows, "updated": time.time()}
     _save_cache(cache)
     return cache
 
@@ -192,4 +250,4 @@ def delete(rel_path):
         shutil.rmtree(full)
     else:
         os.remove(full)
-    scan_and_cache()   # keep the cache in sync after a deletes
+    scan_and_cache()   # keep the cache in sync after a delete

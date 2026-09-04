@@ -1,135 +1,197 @@
-"""TMDB v3 client: multi-search + movie/TV/season detail, with a small TTL cache."""
+"""Library service: a cached, TMDB-enriched view of the movies/shows on the share.
+
+Listing reads a JSON cache file (fast). Refresh re-scans the share and rewrites it,
+re-using already-matched entries so repeat scans make few TMDB calls."""
+import os
+import re
+import json
 import time
-import requests
+import shutil
+import threading
 from backend import config
+from backend.core.paths import safe_remote_path
+from backend.clients import tmdb
 
-BASE = "https://api.themoviedb.org/3"
-
-enabled = bool(config.TMDB_API_KEY)
-
-_cache = {}
-_TTL = 3600  # detail lookups rarely change; cache an hour
-
-
-def _get(path, **params):
-    params["api_key"] = config.TMDB_API_KEY
-    r = requests.get(f"{BASE}{path}", params=params, timeout=20)
-    r.raise_for_status()
-    return r.json()
+_FOLDER_RE = re.compile(r"^(.*?)\((\d{4})\)")
+_EP_RE = re.compile(r"[Ss](\d{1,2})[Ee](\d{1,2})")
+_JUNK_RE = re.compile(
+    r"\b(19\d\d|20\d\d|1080p|720p|2160p|4k|bluray|web[- ]?dl|webrip|hdrip|"
+    r"brrip|x264|x265|hevc|remux|dvdrip|unrated|extended|proper|repack)\b", re.IGNORECASE)
+VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", ".mpg", ".mpeg"}
 
 
-def _img(path):
-    return config.TMDB_IMG_BASE + path if path else None
+def _parse_folder(name):
+    m = _FOLDER_RE.match(name)
+    if m:
+        return m.group(1).strip(), m.group(2)
+    # no (year): drop any [..]/(..) junk groups and use what's left
+    cleaned = re.sub(r"[\[(][^\])]*[\])]", "", name).strip()
+    return (cleaned or name), None
 
 
-def _cached(key, fn):
-    now = time.time()
-    hit = _cache.get(key)
-    if hit and hit[0] > now:
-        return hit[1]
-    val = fn()
-    _cache[key] = (now + _TTL, val)
-    return val
+def _clean_title(title):
+    t = (title or "").replace(".", " ").replace("_", " ").replace("-", " ")
+    t = _JUNK_RE.split(t, maxsplit=1)[0]
+    return " ".join(t.split()).strip()
 
 
-def _summary(it, mt=None):
-    mt = mt or it.get("media_type")
-    date = it.get("release_date") or it.get("first_air_date") or ""
+def _find(kind, title, year):
+    """TMDB match with fallbacks: year -> no-year -> cleaned-title."""
+    if not tmdb.enabled:
+        return None
+    finder = tmdb.find_movie if kind == "movie" else tmdb.find_tv
+    meta = finder(title, year)
+    if not meta and year:
+        meta = finder(title, None)
+    if not meta:
+        ct = _clean_title(title)
+        if ct and ct.lower() != (title or "").lower():
+            meta = finder(ct, None)
+    return meta
+
+
+def _enrich(folder, kind):
+    title, year = _parse_folder(folder)
+    meta = _find(kind, title, year)
+    sub = "movies" if kind == "movie" else "shows"
     return {
-        "id": it.get("id"),
-        "media_type": mt,
-        "title": it.get("title") or it.get("name"),
-        "year": (date[:4] or None) if date else None,
-        "overview": it.get("overview"),
-        "poster": _img(it.get("poster_path")),
-        "rating": it.get("vote_average"),
+        "folder": folder,
+        "path": os.path.join(sub, folder),
+        "title": (meta or {}).get("title") or title,
+        "year": (meta or {}).get("year") or year,
+        "poster": (meta or {}).get("poster"),
+        "tmdb_id": (meta or {}).get("id"),
     }
 
 
-def _cast_and_director(credits):
-    cast = [{"name": c.get("name"), "character": c.get("character")}
-            for c in (credits.get("cast") or [])[:10]]
-    director = next((c.get("name") for c in (credits.get("crew") or [])
-                     if c.get("job") == "Director"), None)
-    return cast, director
+def _subdirs(sub):
+    base = os.path.join(config.REMOTE_DIR, sub)
+    if not os.path.isdir(base):
+        return []
+    return sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)))
 
 
-def search(query):
-    data = _get("/search/multi", query=query, include_adult="false")
-    return [_summary(it) for it in data.get("results", [])
-            if it.get("media_type") in ("movie", "tv")]
+def _load_cache():
+    try:
+        with open(config.LIBRARY_CACHE_FILE) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"movies": [], "shows": [], "updated": None}
 
 
-def movie_detail(movie_id):
-    def fetch():
-        it = _get(f"/movie/{movie_id}", append_to_response="credits,external_ids")
-        cast, director = _cast_and_director(it.get("credits") or {})
-        d = _summary(it, "movie")
-        d.update({
-            "runtime": it.get("runtime"),
-            "genres": [g["name"] for g in it.get("genres", [])],
-            "tagline": it.get("tagline"),
-            "backdrop": _img(it.get("backdrop_path")),
-            "imdb_id": it.get("imdb_id") or (it.get("external_ids") or {}).get("imdb_id"),
-            "director": director,
-            "cast": cast,
-        })
-        return d
-    return _cached(f"movie:{movie_id}", fetch)
+def _save_cache(c):
+    tmp = config.LIBRARY_CACHE_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(c, f, indent=2)
+    os.replace(tmp, config.LIBRARY_CACHE_FILE)
 
 
-def tv_detail(tv_id):
-    def fetch():
-        it = _get(f"/tv/{tv_id}", append_to_response="credits,external_ids")
-        cast, _ = _cast_and_director(it.get("credits") or {})
-        d = _summary(it, "tv")
-        d.update({
-            "genres": [g["name"] for g in it.get("genres", [])],
-            "backdrop": _img(it.get("backdrop_path")),
-            "imdb_id": (it.get("external_ids") or {}).get("imdb_id"),
-            "creators": [c.get("name") for c in it.get("created_by", [])],
-            "cast": cast,
-            "number_of_seasons": it.get("number_of_seasons"),
-            "number_of_episodes": it.get("number_of_episodes"),
-            "seasons": [
-                {"season_number": s.get("season_number"), "name": s.get("name"),
-                 "episode_count": s.get("episode_count"), "air_date": s.get("air_date"),
-                 "poster": _img(s.get("poster_path"))}
-                for s in it.get("seasons", [])
-            ],
-        })
-        return d
-    return _cached(f"tv:{tv_id}", fetch)
+_scan_lock = threading.Lock()
+_scan_state = {"active": False, "updated": None}
 
 
-def tv_season(tv_id, season_number):
-    def fetch():
-        it = _get(f"/tv/{tv_id}/season/{season_number}")
-        return {
-            "season_number": it.get("season_number"), "name": it.get("name"),
-            "episodes": [
-                {"episode_number": e.get("episode_number"), "name": e.get("name"),
-                 "overview": e.get("overview"), "air_date": e.get("air_date"),
-                 "runtime": e.get("runtime"), "still": _img(e.get("still_path"))}
-                for e in it.get("episodes", [])
-            ],
-        }
-    return _cached(f"tv:{tv_id}:s:{season_number}", fetch)
+def refresh_async(force=False):
+    """Kick off a scan in the background; returns False if one is already running."""
+    with _scan_lock:
+        if _scan_state["active"]:
+            return False
+        _scan_state["active"] = True
+
+    def _run():
+        try:
+            c = scan_and_cache(force)
+            _scan_state["updated"] = c["updated"]
+        except Exception as e:
+            print("library scan error:", e)
+        finally:
+            _scan_state["active"] = False
+
+    threading.Thread(target=_run, daemon=True).start()
+    return True
 
 
-def find_movie(title, year=None):
-    params = {"query": title}
-    if year:
-        params["year"] = year
-    data = _get("/search/movie", **params)
-    results = data.get("results") or []
-    return _summary(results[0], "movie") if results else None
+def scan_status():
+    return {"scanning": _scan_state["active"], "updated": _scan_state["updated"]}
 
 
-def find_tv(title, year=None):
-    params = {"query": title}
-    if year:
-        params["first_air_date_year"] = year
-    data = _get("/search/tv", **params)
-    results = data.get("results") or []
-    return _summary(results[0], "tv") if results else None
+def _scan_kind(sub, kind, prev_by_folder, force=False):
+    out = []
+    for folder in _subdirs(sub):
+        prev = prev_by_folder.get(folder)
+        if not force and prev and prev.get("tmdb_id"):
+            out.append(prev)               # already matched -> keep, no TMDB call
+        else:
+            out.append(_enrich(folder, kind))  # new/unmatched/forced -> (re)try TMDB
+    return out
+
+
+def _fold_loose_files(sub):
+    """Move any loose video file in movies/ or shows/ root into its own folder
+    (named after the file), taking same-stem sidecars (e.g. .en.srt) with it,
+    so the library always sees it as an item."""
+    base = os.path.join(config.REMOTE_DIR, sub)
+    if not os.path.isdir(base):
+        return
+    for name in sorted(os.listdir(base)):
+        full = os.path.join(base, name)
+        if os.path.isfile(full) and os.path.splitext(name)[1].lower() in VIDEO_EXTS:
+            stem = os.path.splitext(name)[0]
+            folder = os.path.join(base, stem)
+            os.makedirs(folder, exist_ok=True)
+            for f in list(os.listdir(base)):
+                fp = os.path.join(base, f)
+                if os.path.isfile(fp) and (f == name or f.startswith(stem + ".")):
+                    shutil.move(fp, os.path.join(folder, f))
+
+
+def scan_and_cache(force=False):
+    _fold_loose_files("movies")
+    _fold_loose_files("shows")
+    cache = _load_cache()
+    prev_m = {e["folder"]: e for e in cache.get("movies", [])}
+    prev_s = {e["folder"]: e for e in cache.get("shows", [])}
+    cache = {
+        "movies": _scan_kind("movies", "movie", prev_m, force),
+        "shows": _scan_kind("shows", "tv", prev_s, force),
+        "updated": time.time(),
+    }
+    _save_cache(cache)
+    return cache
+
+
+def get_cached():
+    return _load_cache()   # fast; returns empty if never scanned -- refresh populates it
+
+
+def present_episodes(show_folder):
+    base = safe_remote_path(os.path.join("shows", show_folder))
+    present = []
+    if os.path.isdir(base):
+        for root, _, files in os.walk(base):
+            for fn in files:
+                if os.path.splitext(fn)[1].lower() in VIDEO_EXTS:
+                    m = _EP_RE.search(fn)
+                    if m:
+                        present.append({"season": int(m.group(1)), "episode": int(m.group(2))})
+    return present
+
+
+def find_movie_video(movie_folder):
+    base = safe_remote_path(os.path.join("movies", movie_folder))
+    if os.path.isdir(base):
+        for root, _, files in os.walk(base):
+            for fn in sorted(files):
+                if os.path.splitext(fn)[1].lower() in VIDEO_EXTS:
+                    return os.path.relpath(os.path.join(root, fn), config.REMOTE_DIR)
+    return None
+
+
+def delete(rel_path):
+    full = safe_remote_path(rel_path)
+    if not os.path.exists(full):
+        raise FileNotFoundError(rel_path)
+    if os.path.isdir(full):
+        shutil.rmtree(full)
+    else:
+        os.remove(full)
+    scan_and_cache()   # keep the cache in sync after a delete

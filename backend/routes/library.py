@@ -16,7 +16,8 @@ def library_shows():
 
 @bp.post("/library/refresh")
 def library_refresh():
-    started = library.refresh_async()
+    force = request.args.get("force") in ("1", "true", "yes")
+    started = library.refresh_async(force)
     return jsonify(started=started, **library.scan_status())
 
 
