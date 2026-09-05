@@ -63,3 +63,8 @@ def resume(hashval):
         except Exception as e:
             last = e
     raise RuntimeError(f"could not resume torrent: {last}")
+
+
+def delete(hashval, delete_files=True):
+    return request("POST", "/api/v2/torrents/delete",
+                   data={"hashes": hashval, "deleteFiles": "true" if delete_files else "false"})

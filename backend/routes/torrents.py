@@ -142,6 +142,10 @@ def torrents_start():
     infohash = _add_and_hash(add_data, magnet, torrent_url)
 
     if infohash:
+        try:
+            qbittorrent.resume(infohash)   # in case it was added paused by a prior inspect
+        except Exception:
+            pass
         with state_mod.state_lock():
             st = state_mod.load_state()
             rec = st.get(infohash, {})
@@ -279,3 +283,21 @@ def torrents_commit():
         state_mod.save_state(st)
 
     return jsonify(status="started", hash=h, downloading=len(keep), skipped=len(unwanted))
+
+
+@bp.post("/torrents/remove")
+def torrents_remove():
+    data = request.get_json(silent=True) or {}
+    h = data.get("hash")
+    if not h:
+        return jsonify(error="hash required"), 400
+    try:
+        qbittorrent.delete(h, True)   # stop seeding + delete the LOCAL copy (share copy stays)
+    except Exception as e:
+        return jsonify(error=str(e)), 500
+    with state_mod.state_lock():
+        st = state_mod.load_state()
+        if h in st:
+            st.pop(h)
+            state_mod.save_state(st)
+    return jsonify(status="removed")
