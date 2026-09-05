@@ -27,6 +27,7 @@ REMOTE_DIR = os.environ.get("REMOTE_DIR", "/srv/torrents/remote")
 POLL_INTERVAL = int(os.environ.get("POLL_INTERVAL", "10"))
 STATE_FILE = os.environ.get("TRANSFER_STATE_FILE", "transfers.json")
 LIBRARY_CACHE_FILE = os.environ.get("LIBRARY_CACHE_FILE", "library.json")
+LIBRARY_OVERRIDES_FILE = os.environ.get("LIBRARY_OVERRIDES_FILE", "library_overrides.json")
 PORT = int(os.environ.get("PORT", "5001"))
 AUTH_TOKEN = os.environ.get("AUTH_TOKEN", "")  # shared secret; empty = auth off
 TMDB_API_KEY = "7b5ac2b3faecb75990f98cf933706153"
@@ -39,5 +40,5 @@ DESTINATIONS = {"movies": "movies", "shows": "shows"}
 OS_API_KEY = os.environ.get("OS_API_KEY", "")
 OS_USERNAME = os.environ.get("OS_USERNAME", "")
 OS_PASSWORD = os.environ.get("OS_PASSWORD", "")
-OS_USER_AGENT = os.environ.get("OS_USER_AGENT", "TorrentRemote/1.0")
+OS_USER_AGENT = os.environ.get("OS_USER_AGENT", "")
 SUBS_LANG = os.environ.get("SUBS_LANG", "en")

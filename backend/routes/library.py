@@ -55,3 +55,26 @@ def library_delete():
     except ValueError:
         return jsonify(error="invalid path"), 400
     return jsonify(status="deleted", path=rel)
+
+
+@bp.post("/library/override")
+def library_set_override():
+    data = request.get_json(silent=True) or {}
+    folder = data.get("folder")
+    tmdb_id = data.get("tmdb_id")
+    if not folder or not tmdb_id:
+        return jsonify(error="folder and tmdb_id required"), 400
+    library.set_override(folder, tmdb_id)
+    library.refresh_async()
+    return jsonify(status="ok", **library.scan_status())
+
+
+@bp.post("/library/override/clear")
+def library_clear_override():
+    data = request.get_json(silent=True) or {}
+    folder = data.get("folder")
+    if not folder:
+        return jsonify(error="folder required"), 400
+    library.clear_override(folder)
+    library.refresh_async()
+    return jsonify(status="ok")

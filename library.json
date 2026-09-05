@@ -1,0 +1,583 @@
+{
+  "movies": [
+    {
+      "folder": "10 Cloverfield Lane (2016)",
+      "path": "movies/10 Cloverfield Lane (2016)",
+      "title": "10 Cloverfield Lane",
+      "year": "2016",
+      "poster": "https://image.tmdb.org/t/p/w500/q8A39vcBDruhvoDTJd6L8a4lnTi.jpg",
+      "tmdb_id": 333371
+    },
+    {
+      "folder": "28 Years Later The Bone Temple (2026)",
+      "path": "movies/28 Years Later The Bone Temple (2026)",
+      "title": "28 Years Later: The Bone Temple",
+      "year": "2026",
+      "poster": "https://image.tmdb.org/t/p/w500/kK1BGkG3KAvWB0WMV1DfOx9yTMZ.jpg",
+      "tmdb_id": 1272837
+    },
+    {
+      "folder": "A Fistful of Dollars (1964)",
+      "path": "movies/A Fistful of Dollars (1964)",
+      "title": "A Fistful of Dollars",
+      "year": "1964",
+      "poster": "https://image.tmdb.org/t/p/w500/lBwOEpwVeUAmrmglcstnaGcJq3Y.jpg",
+      "tmdb_id": 391
+    },
+    {
+      "folder": "Alien (1979)",
+      "path": "movies/Alien (1979)",
+      "title": "Alien",
+      "year": "1979",
+      "poster": "https://image.tmdb.org/t/p/w500/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+      "tmdb_id": 348
+    },
+    {
+      "folder": "Aliens (1986)",
+      "path": "movies/Aliens (1986)",
+      "title": "Aliens",
+      "year": "1986",
+      "poster": "https://image.tmdb.org/t/p/w500/r1x5JGpyqZU8PYhbs4UcrO1Xb6x.jpg",
+      "tmdb_id": 679
+    },
+    {
+      "folder": "Alien\u00b3 (1992)",
+      "path": "movies/Alien\u00b3 (1992)",
+      "title": "Alien\u00b3",
+      "year": "1992",
+      "poster": "https://image.tmdb.org/t/p/w500/xh5wI0UoW7DfS1IyLy3d2CgrCEP.jpg",
+      "tmdb_id": 8077
+    },
+    {
+      "folder": "Anatomy of a Murder (1959)",
+      "path": "movies/Anatomy of a Murder (1959)",
+      "title": "Anatomy of a Murder",
+      "year": "1959",
+      "poster": "https://image.tmdb.org/t/p/w500/b2G1QSAwtBv9luhEwErIgSRaU92.jpg",
+      "tmdb_id": 93
+    },
+    {
+      "folder": "Andrei.Tarkovsky.Filmography.1080p.BluRay",
+      "path": "movies/Andrei.Tarkovsky.Filmography.1080p.BluRay",
+      "title": "Andrei.Tarkovsky.Filmography.1080p.BluRay",
+      "year": null,
+      "poster": null,
+      "tmdb_id": null
+    },
+    {
+      "folder": "Annihilation (2018)",
+      "path": "movies/Annihilation (2018)",
+      "title": "Annihilation",
+      "year": "2018",
+      "poster": "https://image.tmdb.org/t/p/w500/4YRplSk6BhH6PRuE9gfyw9byUJ6.jpg",
+      "tmdb_id": 300668
+    },
+    {
+      "folder": "Avatar Fire and Ash (2025)",
+      "path": "movies/Avatar Fire and Ash (2025)",
+      "title": "Avatar: Fire and Ash",
+      "year": "2025",
+      "poster": "https://image.tmdb.org/t/p/w500/bRBeSHfGHwkEpImlhxPmOcUsaeg.jpg",
+      "tmdb_id": 83533
+    },
+    {
+      "folder": "Babel (2006)",
+      "path": "movies/Babel (2006)",
+      "title": "Babel",
+      "year": "2006",
+      "poster": "https://image.tmdb.org/t/p/w500/bZByZbvU7u14WjoUJERqCRW9saN.jpg",
+      "tmdb_id": 1164
+    },
+    {
+      "folder": "Backrooms (2026)",
+      "path": "movies/Backrooms (2026)",
+      "title": "Backrooms",
+      "year": "2026",
+      "poster": "https://image.tmdb.org/t/p/w500/rhGx6E3qRNMgj3i5su2oukNHwIQ.jpg",
+      "tmdb_id": 1083381
+    },
+    {
+      "folder": "Barry Lyndon (1975)",
+      "path": "movies/Barry Lyndon (1975)",
+      "title": "Barry Lyndon",
+      "year": "1975",
+      "poster": "https://image.tmdb.org/t/p/w500/znfLskGQnXYB2xcOGM9eInRHPAV.jpg",
+      "tmdb_id": 3175
+    },
+    {
+      "folder": "Blacula (1972)",
+      "path": "movies/Blacula (1972)",
+      "title": "Blacula",
+      "year": "1972",
+      "poster": "https://image.tmdb.org/t/p/w500/yLqtFeZfRPoUUzzro3ogCdobB6q.jpg",
+      "tmdb_id": 30566
+    },
+    {
+      "folder": "Blade Runner (1982)",
+      "path": "movies/Blade Runner (1982)",
+      "title": "Blade Runner",
+      "year": "1982",
+      "poster": "https://image.tmdb.org/t/p/w500/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg",
+      "tmdb_id": 78
+    },
+    {
+      "folder": "Breaking the Waves (1996)",
+      "path": "movies/Breaking the Waves (1996)",
+      "title": "Breaking the Waves",
+      "year": "1996",
+      "poster": "https://image.tmdb.org/t/p/w500/dQWMcdHXUOSHtr7ypOCa5T79JMS.jpg",
+      "tmdb_id": 145
+    },
+    {
+      "folder": "Camera Buff (1979)",
+      "path": "movies/Camera Buff (1979)",
+      "title": "Camera Buff",
+      "year": "1979",
+      "poster": "https://image.tmdb.org/t/p/w500/l4n9LXUanIKdlKTCfRqrhwQbtVe.jpg",
+      "tmdb_id": 42164
+    },
+    {
+      "folder": "Chinatown (1974)",
+      "path": "movies/Chinatown (1974)",
+      "title": "Chinatown",
+      "year": "1974",
+      "poster": "https://image.tmdb.org/t/p/w500/kZRSP3FmOcq0xnBulqpUQngJUXY.jpg",
+      "tmdb_id": 829
+    },
+    {
+      "folder": "Crazy, Stupid, Love (2011)",
+      "path": "movies/Crazy, Stupid, Love (2011)",
+      "title": "Crazy, Stupid, Love.",
+      "year": "2011",
+      "poster": "https://image.tmdb.org/t/p/w500/p4RafgAPk558muOjnBMHhMArjS2.jpg",
+      "tmdb_id": 50646
+    },
+    {
+      "folder": "Demon Slayer Kimetsu no Yaiba Infinity Castle (2025)",
+      "path": "movies/Demon Slayer Kimetsu no Yaiba Infinity Castle (2025)",
+      "title": "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
+      "year": "2025",
+      "poster": "https://image.tmdb.org/t/p/w500/fWVSwgjpT2D78VUh6X8UBd2rorW.jpg",
+      "tmdb_id": 1311031
+    },
+    {
+      "folder": "Eyes Wide Shut (1999)",
+      "path": "movies/Eyes Wide Shut (1999)",
+      "title": "Eyes Wide Shut",
+      "year": "1999",
+      "poster": "https://image.tmdb.org/t/p/w500/knEIz1eNGl5MQDbrEAVWA7iRqF9.jpg",
+      "tmdb_id": 345
+    },
+    {
+      "folder": "Fantozzi White Collar Blues (1975)",
+      "path": "movies/Fantozzi White Collar Blues (1975)",
+      "title": "Fantozzi: White Collar Blues",
+      "year": "1975",
+      "poster": "https://image.tmdb.org/t/p/w500/elGj4wK8fz5NT0weWitmfGizpr8.jpg",
+      "tmdb_id": 25606
+    },
+    {
+      "folder": "For a Few Dollars More (1965)",
+      "path": "movies/For a Few Dollars More (1965)",
+      "title": "For a Few Dollars More",
+      "year": "1965",
+      "poster": "https://image.tmdb.org/t/p/w500/ooqASvA7qxlTVKL3KwOzBwy57Dh.jpg",
+      "tmdb_id": 938
+    },
+    {
+      "folder": "Halloween (1978)",
+      "path": "movies/Halloween (1978)",
+      "title": "Halloween",
+      "year": "1978",
+      "poster": "https://image.tmdb.org/t/p/w500/wijlZ3HaYMvlDTPqJoTCWKFkCPU.jpg",
+      "tmdb_id": 948
+    },
+    {
+      "folder": "Inland Empire (2006)",
+      "path": "movies/Inland Empire (2006)",
+      "title": "Inland Empire",
+      "year": "2006",
+      "poster": "https://image.tmdb.org/t/p/w500/s5f0FbVAABEnJYKaApWORTxhiFC.jpg",
+      "tmdb_id": 1730
+    },
+    {
+      "folder": "Kingdom of Heaven (2005)",
+      "path": "movies/Kingdom of Heaven (2005)",
+      "title": "Kingdom of Heaven",
+      "year": "2005",
+      "poster": "https://image.tmdb.org/t/p/w500/rNaBe4TwbMef71sgscqabpGKsxh.jpg",
+      "tmdb_id": 1495
+    },
+    {
+      "folder": "La Chimera (2023)",
+      "path": "movies/La Chimera (2023)",
+      "title": "La Chimera",
+      "year": "2023",
+      "poster": "https://image.tmdb.org/t/p/w500/dV6SYHmmFLXQU7oKRfK4pOFCX6M.jpg",
+      "tmdb_id": 837335
+    },
+    {
+      "folder": "L\u00e9on The Professional (1994)",
+      "path": "movies/L\u00e9on The Professional (1994)",
+      "title": "L\u00e9on: The Professional",
+      "year": "1994",
+      "poster": "https://image.tmdb.org/t/p/w500/bxB2q91nKYp8JNzqE7t7TWBVupB.jpg",
+      "tmdb_id": 101
+    },
+    {
+      "folder": "Mulholland Drive (2001)",
+      "path": "movies/Mulholland Drive (2001)",
+      "title": "Mulholland Drive",
+      "year": "2001",
+      "poster": "https://image.tmdb.org/t/p/w500/x7A59t6ySylr1L7aubOQEA480vM.jpg",
+      "tmdb_id": 1018
+    },
+    {
+      "folder": "Network (1976)",
+      "path": "movies/Network (1976)",
+      "title": "Network",
+      "year": "1976",
+      "poster": "https://image.tmdb.org/t/p/w500/qZomlHsaALUtkFeMDwdYmwS2Pbo.jpg",
+      "tmdb_id": 10774
+    },
+    {
+      "folder": "Nymphomaniac Vol. I (2013)",
+      "path": "movies/Nymphomaniac Vol. I (2013)",
+      "title": "Nymphomaniac: Vol. I",
+      "year": "2013",
+      "poster": "https://image.tmdb.org/t/p/w500/piikL8vRh3s1ysHGTIqaZpdjfNU.jpg",
+      "tmdb_id": 258216
+    },
+    {
+      "folder": "Nymphomaniac Vol. II (2013)",
+      "path": "movies/Nymphomaniac Vol. II (2013)",
+      "title": "Nymphomaniac: Vol. II",
+      "year": "2013",
+      "poster": "https://image.tmdb.org/t/p/w500/iLUNqgNKuWn667kXCKztSxYbT3k.jpg",
+      "tmdb_id": 249397
+    },
+    {
+      "folder": "Paris, Texas (1984)",
+      "path": "movies/Paris, Texas (1984)",
+      "title": "Paris, Texas",
+      "year": "1984",
+      "poster": "https://image.tmdb.org/t/p/w500/sP27Qm4THyRZyHjHYMfIDtJP6YE.jpg",
+      "tmdb_id": 655
+    },
+    {
+      "folder": "Pulp Fiction (1994)",
+      "path": "movies/Pulp Fiction (1994)",
+      "title": "Pulp Fiction",
+      "year": "1994",
+      "poster": "https://image.tmdb.org/t/p/w500/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+      "tmdb_id": 680
+    },
+    {
+      "folder": "Ring (1998)",
+      "path": "movies/Ring (1998)",
+      "title": "Ring",
+      "year": "1998",
+      "poster": "https://image.tmdb.org/t/p/w500/1YINof6kN5yRdePEbcU5360ejoq.jpg",
+      "tmdb_id": 2671
+    },
+    {
+      "folder": "Satyricon (1969)",
+      "path": "movies/Satyricon (1969)",
+      "title": "Satyricon",
+      "year": "1969",
+      "poster": "https://image.tmdb.org/t/p/w500/83urUMl04GtwuuGIFpezqzi7n6m.jpg",
+      "tmdb_id": 11163
+    },
+    {
+      "folder": "Teddy Bear (1981)",
+      "path": "movies/Teddy Bear (1981)",
+      "title": "Teddy Bear",
+      "year": "1981",
+      "poster": "https://image.tmdb.org/t/p/w500/mvPR52hepNXBNBezFeLtEorbruo.jpg",
+      "tmdb_id": 31407
+    },
+    {
+      "folder": "The 40 Year-Old Virgin (2005)",
+      "path": "movies/The 40 Year-Old Virgin (2005)",
+      "title": "The 40 Year-Old Virgin",
+      "year": "2005",
+      "poster": "https://image.tmdb.org/t/p/w500/mVeoqL37gzhMXQVpONi9DGOQ3tZ.jpg",
+      "tmdb_id": 6957
+    },
+    {
+      "folder": "The Adventures of Baron Munchausen (1988)",
+      "path": "movies/The Adventures of Baron Munchausen (1988)",
+      "title": "The Adventures of Baron Munchausen",
+      "year": "1988",
+      "poster": "https://image.tmdb.org/t/p/w500/oiOwGRqwrKpg1EMUlPgRjVC49bn.jpg",
+      "tmdb_id": 14506
+    },
+    {
+      "folder": "The Departed (2006)",
+      "path": "movies/The Departed (2006)",
+      "title": "The Departed",
+      "year": "2006",
+      "poster": "https://image.tmdb.org/t/p/w500/nT97ifVT2J1yMQmeq20Qblg61T.jpg",
+      "tmdb_id": 1422
+    },
+    {
+      "folder": "The Disaster Artist (2017)",
+      "path": "movies/The Disaster Artist (2017)",
+      "title": "The Disaster Artist",
+      "year": "2017",
+      "poster": "https://image.tmdb.org/t/p/w500/2HuLGiyH0TPYxnCvYHAxc8K738o.jpg",
+      "tmdb_id": 371638
+    },
+    {
+      "folder": "The Fan (1982)",
+      "path": "movies/The Fan (1982)",
+      "title": "The Fan",
+      "year": "1982",
+      "poster": "https://image.tmdb.org/t/p/w500/igLYepYwgDtA4jqUN3LWsnRddv4.jpg",
+      "tmdb_id": 105184
+    },
+    {
+      "folder": "The Fifth Seal (1976)",
+      "path": "movies/The Fifth Seal (1976)",
+      "title": "The Fifth Seal",
+      "year": "1976",
+      "poster": "https://image.tmdb.org/t/p/w500/sXF5QK4pB1Nqklqq1zxQUaNC522.jpg",
+      "tmdb_id": 77660
+    },
+    {
+      "folder": "The Good, the Bad and the Ugly (1966)",
+      "path": "movies/The Good, the Bad and the Ugly (1966)",
+      "title": "The Good, the Bad and the Ugly",
+      "year": "1966",
+      "poster": "https://image.tmdb.org/t/p/w500/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg",
+      "tmdb_id": 429
+    },
+    {
+      "folder": "The House That Jack Built (2018)",
+      "path": "movies/The House That Jack Built (2018)",
+      "title": "The House That Jack Built",
+      "year": "2018",
+      "poster": "https://image.tmdb.org/t/p/w500/bMUGNkPaHOurcBK9g3XpJx3fxuO.jpg",
+      "tmdb_id": 398173
+    },
+    {
+      "folder": "The Love Witch (2016)",
+      "path": "movies/The Love Witch (2016)",
+      "title": "The Love Witch",
+      "year": "2016",
+      "poster": "https://image.tmdb.org/t/p/w500/q6mZjCwGn9KCTrStTRM88pui0is.jpg",
+      "tmdb_id": 374052
+    },
+    {
+      "folder": "The Naked Gun From the Files of Police Squad! (1988)",
+      "path": "movies/The Naked Gun From the Files of Police Squad! (1988)",
+      "title": "The Naked Gun: From the Files of Police Squad!",
+      "year": "1988",
+      "poster": "https://image.tmdb.org/t/p/w500/zT0mhZqZQJE1gSY5Eg9qcGP4NYo.jpg",
+      "tmdb_id": 37136
+    },
+    {
+      "folder": "The Rocky Horror Picture Show (1975)",
+      "path": "movies/The Rocky Horror Picture Show (1975)",
+      "title": "The Rocky Horror Picture Show",
+      "year": "1975",
+      "poster": "https://image.tmdb.org/t/p/w500/3pyE6ZqDbuJi7zrNzzQzcKTWdmN.jpg",
+      "tmdb_id": 36685
+    },
+    {
+      "folder": "The Room (2003)",
+      "path": "movies/The Room (2003)",
+      "title": "The Room",
+      "year": "2003",
+      "poster": "https://image.tmdb.org/t/p/w500/9QscHN4pXj6Ja1k7e1ZT4vWDGnr.jpg",
+      "tmdb_id": 17473
+    },
+    {
+      "folder": "The Thing (1982)",
+      "path": "movies/The Thing (1982)",
+      "title": "The Thing",
+      "year": "1982",
+      "poster": "https://image.tmdb.org/t/p/w500/tzGY49kseSE9QAKk47uuDGwnSCu.jpg",
+      "tmdb_id": 1091
+    },
+    {
+      "folder": "The Turin Horse (2011)",
+      "path": "movies/The Turin Horse (2011)",
+      "title": "The Turin Horse",
+      "year": "2011",
+      "poster": "https://image.tmdb.org/t/p/w500/2kSElneXSKmMsGL55k0CbPGqLbu.jpg",
+      "tmdb_id": 81401
+    },
+    {
+      "folder": "Time Bandits (1981)",
+      "path": "movies/Time Bandits (1981)",
+      "title": "Time Bandits",
+      "year": "1981",
+      "poster": "https://image.tmdb.org/t/p/w500/4VZtpwdhHQSa4LUkvujyGAHb1hG.jpg",
+      "tmdb_id": 36819
+    },
+    {
+      "folder": "True Romance (1993)",
+      "path": "movies/True Romance (1993)",
+      "title": "True Romance",
+      "year": "1993",
+      "poster": "https://image.tmdb.org/t/p/w500/39lXk6ud6KiJgGbbWI2PUKS7y2.jpg",
+      "tmdb_id": 319
+    },
+    {
+      "folder": "Twin Peaks Fire Walk with Me (1992)",
+      "path": "movies/Twin Peaks Fire Walk with Me (1992)",
+      "title": "Twin Peaks: Fire Walk with Me",
+      "year": "1992",
+      "poster": "https://image.tmdb.org/t/p/w500/mxsGXqetGnirf99qapYd5MMY1VL.jpg",
+      "tmdb_id": 1923
+    },
+    {
+      "folder": "Viy (1967)",
+      "path": "movies/Viy (1967)",
+      "title": "Viy",
+      "year": "1967",
+      "poster": "https://image.tmdb.org/t/p/w500/rgkp4X9C1NNobH8bq55zcMTQFCl.jpg",
+      "tmdb_id": 57230
+    },
+    {
+      "folder": "Werckmeister Harmonies (2001)",
+      "path": "movies/Werckmeister Harmonies (2001)",
+      "title": "Werckmeister Harmonies",
+      "year": "2001",
+      "poster": "https://image.tmdb.org/t/p/w500/ix3pquGqTkCW86UbVTdRcrhGEFm.jpg",
+      "tmdb_id": 23160
+    },
+    {
+      "folder": "Y Tu Mam\u00e1 Tambi\u00e9n (2001)",
+      "path": "movies/Y Tu Mam\u00e1 Tambi\u00e9n (2001)",
+      "title": "Y Tu Mam\u00e1 Tambi\u00e9n",
+      "year": "2001",
+      "poster": "https://image.tmdb.org/t/p/w500/aj3rqjab8jfc2fWmcS3H3c5qbur.jpg",
+      "tmdb_id": 1391
+    },
+    {
+      "folder": "mother! (2017)",
+      "path": "movies/mother! (2017)",
+      "title": "mother!",
+      "year": "2017",
+      "poster": "https://image.tmdb.org/t/p/w500/fjny9chXPx69ln1LMJxbwi5yHMt.jpg",
+      "tmdb_id": 381283
+    }
+  ],
+  "shows": [
+    {
+      "folder": "Arrested Development (2003)",
+      "path": "shows/Arrested Development (2003)",
+      "title": "Arrested Development",
+      "year": "2003",
+      "poster": "https://image.tmdb.org/t/p/w500/p4r4RD7RsNcJVoz0H6z3dBoTBtW.jpg",
+      "tmdb_id": 4589
+    },
+    {
+      "folder": "Black Books (2000)",
+      "path": "shows/Black Books (2000)",
+      "title": "Black Books",
+      "year": "2000",
+      "poster": "https://image.tmdb.org/t/p/w500/ujH4SBJ9qbsAYWPhklWKFz83ig8.jpg",
+      "tmdb_id": 903
+    },
+    {
+      "folder": "Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE[TGx]",
+      "path": "shows/Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE[TGx]",
+      "title": "Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE",
+      "year": null,
+      "poster": null,
+      "tmdb_id": null
+    },
+    {
+      "folder": "Fargo (2014)",
+      "path": "shows/Fargo (2014)",
+      "title": "Fargo",
+      "year": "2014",
+      "poster": "https://image.tmdb.org/t/p/w500/a3VW6khsyUVKrG0GBCWFG3NzWPX.jpg",
+      "tmdb_id": 60622
+    },
+    {
+      "folder": "Fleabag (2016)",
+      "path": "shows/Fleabag (2016)",
+      "title": "Fleabag",
+      "year": "2016",
+      "poster": "https://image.tmdb.org/t/p/w500/27vEYsRKa3eAniwmoccOoluEXQ1.jpg",
+      "tmdb_id": 67070
+    },
+    {
+      "folder": "House Of The Dragon (2022)",
+      "path": "shows/House Of The Dragon (2022)",
+      "title": "House of the Dragon",
+      "year": "2022",
+      "poster": "https://image.tmdb.org/t/p/w500/7V0Ebks0GgpKvQ7QbLAIdX5dos4.jpg",
+      "tmdb_id": 94997
+    },
+    {
+      "folder": "Landman (2024)",
+      "path": "shows/Landman (2024)",
+      "title": "Landman",
+      "year": "2024",
+      "poster": "https://image.tmdb.org/t/p/w500/hYthRgS1nvQkGILn9YmqsF8kSk6.jpg",
+      "tmdb_id": 157741
+    },
+    {
+      "folder": "Mr. Robot (2015)",
+      "path": "shows/Mr. Robot (2015)",
+      "title": "Mr. Robot",
+      "year": "2015",
+      "poster": "https://image.tmdb.org/t/p/w500/kv1nRqgebSsREnd7vdC2pSGjpLo.jpg",
+      "tmdb_id": 62560
+    },
+    {
+      "folder": "Only Fools And Horses (1981)",
+      "path": "shows/Only Fools And Horses (1981)",
+      "title": "Only Fools and Horses",
+      "year": "1981",
+      "poster": "https://image.tmdb.org/t/p/w500/8QznQBwr4aqPIQTiymL7obM3qOK.jpg",
+      "tmdb_id": 72
+    },
+    {
+      "folder": "Over the Garden Wall (2014)",
+      "path": "shows/Over the Garden Wall (2014)",
+      "title": "Over the Garden Wall",
+      "year": "2014",
+      "poster": "https://image.tmdb.org/t/p/w500/m3lU8n7WxzMecxKZcqhq5y5ESy.jpg",
+      "tmdb_id": 61617
+    },
+    {
+      "folder": "Peep Show (2003)",
+      "path": "shows/Peep Show (2003)",
+      "title": "Peep Show",
+      "year": "2003",
+      "poster": "https://image.tmdb.org/t/p/w500/6rdoQ0cTjsEQLIwEjhBV8U98oUm.jpg",
+      "tmdb_id": 815
+    },
+    {
+      "folder": "The Office (2005)",
+      "path": "shows/The Office (2005)",
+      "title": "The Office",
+      "year": "2005",
+      "poster": "https://image.tmdb.org/t/p/w500/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg",
+      "tmdb_id": 2316
+    },
+    {
+      "folder": "The White Lotus (2021)",
+      "path": "shows/The White Lotus (2021)",
+      "title": "The White Lotus",
+      "year": "2021",
+      "poster": "https://image.tmdb.org/t/p/w500/gbSaK9v1CbcYH1ISgbM7XObD2dW.jpg",
+      "tmdb_id": 111803
+    },
+    {
+      "folder": "Twin Peaks (1990)",
+      "path": "shows/Twin Peaks (1990)",
+      "title": "Twin Peaks",
+      "year": "1990",
+      "poster": "https://image.tmdb.org/t/p/w500/lA9CNSdo50iQPZ8A2fyVpMvJZAf.jpg",
+      "tmdb_id": 1920
+    }
+  ],
+  "updated": 1788614141.1715448
+}

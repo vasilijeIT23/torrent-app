@@ -15,14 +15,8 @@ def subtitles_search():
     lang = request.args.get("lang", opensubtitles.config.SUBS_LANG)
     season = request.args.get("season", type=int)
     episode = request.args.get("episode", type=int)
-    video_path = request.args.get("video_path")
-    moviehash = None
-    if video_path:
-        try:
-            moviehash = opensubtitles.compute_moviehash(safe_remote_path(video_path))
-        except Exception:
-            moviehash = None
-    return jsonify(opensubtitles.search(query=q, languages=lang, moviehash=moviehash,
+    tmdb_id = request.args.get("tmdb_id", type=int)
+    return jsonify(opensubtitles.search(query=q, languages=lang, tmdb_id=tmdb_id,
                                         season=season, episode=episode))
 
 

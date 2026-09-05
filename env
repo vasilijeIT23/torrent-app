@@ -23,8 +23,8 @@ TMDB_API_KEY=7b5ac2b3faecb75990f98cf933706153
 TMDB_IMG_BASE=https://image.tmdb.org/t/p/w500
 
 # ---- OpenSubtitles ----
-OS_API_KEY=
-OS_USERNAME=
-OS_PASSWORD=
+OS_API_KEY=RxYbsH65Jz5lI4WXGydalos3aEp5LasN
+OS_USERNAME=vasilijem
+OS_PASSWORD=Gbbkv_v7cJR2t@V
 OS_USER_AGENT=TorrentRemote/1.0
 SUBS_LANG=en

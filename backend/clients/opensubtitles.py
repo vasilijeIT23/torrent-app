@@ -63,17 +63,24 @@ def query_from_filename(name):
     return " ".join(name.split()).strip()
 
 
-def search(query=None, languages=None, moviehash=None, season=None, episode=None, limit=20):
+def search(query=None, languages=None, moviehash=None, season=None, episode=None, tmdb_id=None, imdb_id=None, limit=20):
     params = {"languages": languages or config.SUBS_LANG}
     if query:
         params["query"] = query
     if moviehash:
         params["moviehash"] = moviehash
+    if tmdb_id:
+        params["tmdb_id"] = tmdb_id
+    if imdb_id:
+        params["imdb_id"] = imdb_id
     if season is not None:
         params["season_number"] = season
     if episode is not None:
         params["episode_number"] = episode
-    r = requests.get(f"{API}/subtitles", params=params, headers=_headers(), timeout=20)
+    # OpenSubtitles 301-redirects if query params aren't alphabetical, and the
+    # redirect drops the Api-Key header -> empty results. Pre-sort to avoid it.
+    ordered = dict(sorted((k, v) for k, v in params.items() if v is not None))
+    r = requests.get(f"{API}/subtitles", params=ordered, headers=_headers(), timeout=20)
     r.raise_for_status()
     out = []
     for item in r.json().get("data", [])[:limit]:

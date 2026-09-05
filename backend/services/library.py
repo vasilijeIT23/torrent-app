@@ -54,7 +54,15 @@ def _find(kind, title, year):
 
 def _enrich(folder, kind):
     title, year = _parse_folder(folder)
-    meta = _find(kind, title, year)
+    ov = _overrides().get(folder)
+    meta = None
+    if ov and tmdb.enabled:
+        try:
+            meta = tmdb.movie_detail(ov) if kind == "movie" else tmdb.tv_detail(ov)
+        except Exception:
+            meta = None
+    if meta is None:
+        meta = _find(kind, title, year)
     sub = "movies" if kind == "movie" else "shows"
     return {
         "folder": folder,
@@ -146,6 +154,40 @@ def _fold_loose_files(sub):
                     shutil.move(fp, os.path.join(folder, f))
 
 
+def _overrides():
+    try:
+        with open(config.LIBRARY_OVERRIDES_FILE) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _save_overrides(d):
+    tmp = config.LIBRARY_OVERRIDES_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=2)
+    os.replace(tmp, config.LIBRARY_OVERRIDES_FILE)
+
+
+def set_override(folder, tmdb_id):
+    """Pin a folder to a specific TMDB id and drop it from the cache so the next
+    scan re-enriches it via the override."""
+    d = _overrides()
+    d[folder] = int(tmdb_id)
+    _save_overrides(d)
+    cache = _load_cache()
+    cache["movies"] = [e for e in cache.get("movies", []) if e.get("folder") != folder]
+    cache["shows"] = [e for e in cache.get("shows", []) if e.get("folder") != folder]
+    _save_cache(cache)
+
+
+def clear_override(folder):
+    d = _overrides()
+    if folder in d:
+        d.pop(folder)
+        _save_overrides(d)
+
+
 def _canonical_name(kind, title, year):
     return naming.movie_folder(title, year) if kind == "movie" else naming.series_folder(title, year)
 
@@ -193,12 +235,14 @@ def _normalize(sub, kind, entry):
     if not os.path.isdir(old_path) or os.path.exists(new_path):
         return entry
     try:
-        if kind == "movie":
-            _rename_inside(old_path, canon)
-        os.rename(old_path, new_path)
+        os.rename(old_path, new_path)   # folder only; keep inner files' original names
     except OSError as e:
         print("normalize rename failed:", e)
         return entry
+    ov = _overrides()
+    if cur in ov:
+        ov[canon] = ov.pop(cur)
+        _save_overrides(ov)
     return {**entry, "folder": canon, "path": os.path.join(sub, canon)}
 
 
