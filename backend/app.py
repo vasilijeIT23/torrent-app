@@ -8,6 +8,7 @@ from backend.routes.torrents import bp as torrents_bp
 from backend.routes.subtitles import bp as subtitles_bp
 from backend.routes.discover import bp as discover_bp
 from backend.routes.library import bp as library_bp
+from backend.routes.watchlist import bp as watchlist_bp
 from backend.services.transfer import poll_and_transfer
 
 
@@ -19,6 +20,7 @@ def create_app():
     app.register_blueprint(subtitles_bp)
     app.register_blueprint(discover_bp)
     app.register_blueprint(library_bp)
+    app.register_blueprint(watchlist_bp)
     return app
 
 
