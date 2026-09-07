@@ -1,0 +1,47 @@
+services:
+  backend:
+    build: .
+    container_name: torrent-backend
+    restart: unless-stopped
+    ports:
+      - "5001:5000"                      # phone/app keeps using :5001 over Tailscale
+    environment:
+      PORT: "5000"
+      # reach the sibling containers by name (shared network below)
+      QBIT_URL: "http://qbittorrent:8080"
+      PROWLARR_URL: "http://prowlarr:9696"
+      QBIT_USER: "admin"
+      QBIT_CATEGORY: "torrent-app"
+      # paths (bind-mounted below) — same values the code uses now
+      QBIT_DOWNLOAD_ROOT: "/downloads"
+      HOST_DOWNLOAD_ROOT: "/srv/torrents/downloads"
+      REMOTE_DIR: "/srv/torrents/remote"
+      # state on a persistent named volume (survives rebuilds)
+      TRANSFER_STATE_FILE: "/data/transfers.json"
+      LIBRARY_CACHE_FILE: "/data/library.json"
+      LIBRARY_OVERRIDES_FILE: "/data/library_overrides.json"
+      WATCHLIST_FILE: "/data/watchlist.json"
+      OS_USER_AGENT: "TorrentRemote/1.0"
+      SUBS_LANG: "en"
+      # secrets: set these in Portainer's stack "Environment variables" at deploy time
+      QBIT_PASS: "${QBIT_PASS}"
+      PROWLARR_API_KEY: "${PROWLARR_API_KEY}"
+      TMDB_API_KEY: "${TMDB_API_KEY}"
+      OS_API_KEY: "${OS_API_KEY}"
+      OS_USERNAME: "${OS_USERNAME}"
+      OS_PASSWORD: "${OS_PASSWORD}"
+      AUTH_TOKEN: "${AUTH_TOKEN}"
+    volumes:
+      - /srv/torrents/downloads:/srv/torrents/downloads
+      - /srv/torrents/remote:/srv/torrents/remote
+      - torrent_backend_data:/data
+    networks:
+      - shared
+
+volumes:
+  torrent_backend_data:
+
+networks:
+  shared:
+    external: true
+    name: torrent-app_default          # <-- the network your qbit/prowlarr stack created (verify!)
