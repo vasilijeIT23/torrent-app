@@ -1,0 +1,449 @@
+[
+  {
+    "tmdb_id": 264644,
+    "title": "Room",
+    "year": "2015",
+    "poster": "https://image.tmdb.org/t/p/w500/2hHDMeYyZjbGWn0BeNH1cTMxuM7.jpg"
+  },
+  {
+    "tmdb_id": 36685,
+    "media_type": "movie",
+    "title": "The Rocky Horror Picture Show",
+    "year": "1975",
+    "poster": "https://image.tmdb.org/t/p/w500/3pyE6ZqDbuJi7zrNzzQzcKTWdmN.jpg"
+  },
+  {
+    "tmdb_id": 1514026,
+    "media_type": "movie",
+    "title": "Buddy",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/6Lh4ZlsAISFQFVfLZ90sE9ycVnN.jpg"
+  },
+  {
+    "tmdb_id": 59,
+    "media_type": "movie",
+    "title": "A History of Violence",
+    "year": "2005",
+    "poster": "https://image.tmdb.org/t/p/w500/ptJKY9WGDUUL064ge3jW78zBX0t.jpg"
+  },
+  {
+    "tmdb_id": 300668,
+    "media_type": "movie",
+    "title": "Annihilation",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/4YRplSk6BhH6PRuE9gfyw9byUJ6.jpg"
+  },
+  {
+    "tmdb_id": 9696,
+    "media_type": "movie",
+    "title": "Ichi the Killer",
+    "year": "2001",
+    "poster": "https://image.tmdb.org/t/p/w500/k8j4YLZlda98dqp9ErymKzjYowG.jpg"
+  },
+  {
+    "tmdb_id": 19236,
+    "media_type": "movie",
+    "title": "Santa Sangre",
+    "year": "1989",
+    "poster": "https://image.tmdb.org/t/p/w500/6VTra0NR4ygRnq3bD922I4rU0Mq.jpg"
+  },
+  {
+    "tmdb_id": 374052,
+    "media_type": "movie",
+    "title": "The Love Witch",
+    "year": "2016",
+    "poster": "https://image.tmdb.org/t/p/w500/q6mZjCwGn9KCTrStTRM88pui0is.jpg"
+  },
+  {
+    "tmdb_id": 36819,
+    "media_type": "movie",
+    "title": "Time Bandits",
+    "year": "1981",
+    "poster": "https://image.tmdb.org/t/p/w500/4VZtpwdhHQSa4LUkvujyGAHb1hG.jpg"
+  },
+  {
+    "tmdb_id": 14506,
+    "media_type": "movie",
+    "title": "The Adventures of Baron Munchausen",
+    "year": "1988",
+    "poster": "https://image.tmdb.org/t/p/w500/oiOwGRqwrKpg1EMUlPgRjVC49bn.jpg"
+  },
+  {
+    "tmdb_id": 14517,
+    "media_type": "movie",
+    "title": "MirrorMask",
+    "year": "2005",
+    "poster": "https://image.tmdb.org/t/p/w500/itIJU3NKbdgScA1WPIxXzOlm0Uj.jpg"
+  },
+  {
+    "tmdb_id": 25188,
+    "media_type": "movie",
+    "title": "The Last Picture Show",
+    "year": "1971",
+    "poster": "https://image.tmdb.org/t/p/w500/7NYePZc0lZrRomtmQsjOJMePTEb.jpg"
+  },
+  {
+    "tmdb_id": 1164,
+    "media_type": "movie",
+    "title": "Babel",
+    "year": "2006",
+    "poster": "https://image.tmdb.org/t/p/w500/bZByZbvU7u14WjoUJERqCRW9saN.jpg"
+  },
+  {
+    "tmdb_id": 1391,
+    "media_type": "movie",
+    "title": "Y Tu Mam\u00e1 Tambi\u00e9n",
+    "year": "2001",
+    "poster": "https://image.tmdb.org/t/p/w500/aj3rqjab8jfc2fWmcS3H3c5qbur.jpg"
+  },
+  {
+    "tmdb_id": 8776,
+    "media_type": "movie",
+    "title": "The T\u00f3th Family",
+    "year": "1969",
+    "poster": "https://image.tmdb.org/t/p/w500/oSjxEkgwITSdpi7lIIIpxZ546g9.jpg"
+  },
+  {
+    "tmdb_id": 21135,
+    "media_type": "movie",
+    "title": "L'Eclisse",
+    "year": "1962",
+    "poster": "https://image.tmdb.org/t/p/w500/oXoe0Fp92Yw3mMJ9Vq0hPlaMELg.jpg"
+  },
+  {
+    "tmdb_id": 25355,
+    "media_type": "movie",
+    "title": "Irma Vep",
+    "year": "1996",
+    "poster": "https://image.tmdb.org/t/p/w500/9Z84G7mn8eS7WxiHr5CrXRrneaF.jpg"
+  },
+  {
+    "tmdb_id": 655,
+    "media_type": "movie",
+    "title": "Paris, Texas",
+    "year": "1984",
+    "poster": "https://image.tmdb.org/t/p/w500/sP27Qm4THyRZyHjHYMfIDtJP6YE.jpg"
+  },
+  {
+    "tmdb_id": 55192,
+    "media_type": "movie",
+    "title": "Tokyo Twilight",
+    "year": "1957",
+    "poster": "https://image.tmdb.org/t/p/w500/o0jpAoS01fMQDccZGS97piaNnSS.jpg"
+  },
+  {
+    "tmdb_id": 785084,
+    "media_type": "movie",
+    "title": "The Whale",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/jQ0gylJMxWSL490sy0RrPj1Lj7e.jpg"
+  },
+  {
+    "tmdb_id": 406,
+    "media_type": "movie",
+    "title": "La Haine",
+    "year": "1995",
+    "poster": "https://image.tmdb.org/t/p/w500/hY4exng4s29RzDbtQInjx9MA3PZ.jpg"
+  },
+  {
+    "tmdb_id": 1124566,
+    "media_type": "movie",
+    "title": "Sentimental Value",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/AcbS8VMysrTpG9r4dgK1oyLsKYn.jpg"
+  },
+  {
+    "tmdb_id": 531428,
+    "media_type": "movie",
+    "title": "Portrait of a Lady on Fire",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/rUDuOKpkKBHxx41BScqKej72iT3.jpg"
+  },
+  {
+    "tmdb_id": 1631,
+    "media_type": "movie",
+    "title": "A Real Young Girl",
+    "year": "1976",
+    "poster": "https://image.tmdb.org/t/p/w500/kuSYd4AGcfydRtkcVLqas0zLtql.jpg"
+  },
+  {
+    "tmdb_id": 86814,
+    "media_type": "movie",
+    "title": "News from Home",
+    "year": "1977",
+    "poster": "https://image.tmdb.org/t/p/w500/nWqWaEySdo8hAKJsd1IS9mdnZpF.jpg"
+  },
+  {
+    "tmdb_id": 10774,
+    "media_type": "movie",
+    "title": "Network",
+    "year": "1976",
+    "poster": "https://image.tmdb.org/t/p/w500/qZomlHsaALUtkFeMDwdYmwS2Pbo.jpg"
+  },
+  {
+    "tmdb_id": 25606,
+    "media_type": "movie",
+    "title": "Fantozzi: White Collar Blues",
+    "year": "1975",
+    "poster": "https://image.tmdb.org/t/p/w500/elGj4wK8fz5NT0weWitmfGizpr8.jpg"
+  },
+  {
+    "tmdb_id": 116146,
+    "media_type": "movie",
+    "title": "Iracema",
+    "year": "1976",
+    "poster": "https://image.tmdb.org/t/p/w500/csQirvfqIGGotbjaK4DGsJyOkLM.jpg"
+  },
+  {
+    "tmdb_id": 4561,
+    "media_type": "movie",
+    "title": "The Story of O",
+    "year": "1975",
+    "poster": "https://image.tmdb.org/t/p/w500/x2hnSba2iyMHDPHrH1G1LB2K6lz.jpg"
+  },
+  {
+    "tmdb_id": 9652,
+    "media_type": "movie",
+    "title": "The Passenger",
+    "year": "1975",
+    "poster": "https://image.tmdb.org/t/p/w500/A8jYH43plz70dNmHy82zAHGTqxN.jpg"
+  },
+  {
+    "tmdb_id": 829,
+    "media_type": "movie",
+    "title": "Chinatown",
+    "year": "1974",
+    "poster": "https://image.tmdb.org/t/p/w500/kZRSP3FmOcq0xnBulqpUQngJUXY.jpg"
+  },
+  {
+    "tmdb_id": 592,
+    "media_type": "movie",
+    "title": "The Conversation",
+    "year": "1974",
+    "poster": "https://image.tmdb.org/t/p/w500/dHqVBwcv1SGymOpUueRoKzcmdes.jpg"
+  },
+  {
+    "tmdb_id": 30566,
+    "media_type": "movie",
+    "title": "Blacula",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/yLqtFeZfRPoUUzzro3ogCdobB6q.jpg"
+  },
+  {
+    "tmdb_id": 25771,
+    "media_type": "movie",
+    "title": "Pink Floyd: Live at Pompeii",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/bxjgbHH14nEMx3YtFDLJ04omQhH.jpg"
+  },
+  {
+    "tmdb_id": 29449,
+    "media_type": "movie",
+    "title": "Images",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/d9EobHDOwYc1c59vgzEgtTDS1lM.jpg"
+  },
+  {
+    "tmdb_id": 95043,
+    "media_type": "movie",
+    "title": "The Devil",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/12vWPiAnnI7Ua2ByPBsVegrXfJo.jpg"
+  },
+  {
+    "tmdb_id": 10310,
+    "media_type": "movie",
+    "title": "The Bitter Tears of Petra von Kant",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/bkxrRfXaoTvZObG1Gd91x2mnmFX.jpg"
+  },
+  {
+    "tmdb_id": 319,
+    "media_type": "movie",
+    "title": "True Romance",
+    "year": "1993",
+    "poster": "https://image.tmdb.org/t/p/w500/39lXk6ud6KiJgGbbWI2PUKS7y2.jpg"
+  },
+  {
+    "tmdb_id": 17609,
+    "media_type": "movie",
+    "title": "Antichrist",
+    "year": "2009",
+    "poster": "https://image.tmdb.org/t/p/w500/ge7zbYvpfsDP3luKi0iSpzOgncM.jpg"
+  },
+  {
+    "tmdb_id": 9539,
+    "media_type": "movie",
+    "title": "Martyrs",
+    "year": "2008",
+    "poster": "https://image.tmdb.org/t/p/w500/sT5ITTlTcnPOeFzHEu5j0hTZUvD.jpg"
+  },
+  {
+    "tmdb_id": 40149,
+    "media_type": "movie",
+    "title": "Kuroneko",
+    "year": "1968",
+    "poster": "https://image.tmdb.org/t/p/w500/43LZYSBRMZoi9QdYntkGXhLSMeI.jpg"
+  },
+  {
+    "tmdb_id": 42506,
+    "media_type": "movie",
+    "title": "The Housemaid",
+    "year": "1960",
+    "poster": "https://image.tmdb.org/t/p/w500/fFRG3soeb7ceKjWoXu4EFDc8grO.jpg"
+  },
+  {
+    "tmdb_id": 45706,
+    "media_type": "movie",
+    "title": "Tokyo Drifter",
+    "year": "1966",
+    "poster": "https://image.tmdb.org/t/p/w500/dkscSldTB6FGUMMLnInUfKYLfPR.jpg"
+  },
+  {
+    "tmdb_id": 57230,
+    "media_type": "movie",
+    "title": "Viy",
+    "year": "1967",
+    "poster": "https://image.tmdb.org/t/p/w500/rgkp4X9C1NNobH8bq55zcMTQFCl.jpg"
+  },
+  {
+    "tmdb_id": 8072,
+    "media_type": "movie",
+    "title": "Alphaville",
+    "year": "1965",
+    "poster": "https://image.tmdb.org/t/p/w500/fFJP3D5fJDFxN7ChqSye1DZ0fTL.jpg"
+  },
+  {
+    "tmdb_id": 3763,
+    "media_type": "movie",
+    "title": "Onibaba",
+    "year": "1964",
+    "poster": "https://image.tmdb.org/t/p/w500/xyPLG53OodhJtvfQEfcmC43l16O.jpg"
+  },
+  {
+    "tmdb_id": 895,
+    "media_type": "movie",
+    "title": "Andrei Rublev",
+    "year": "1966",
+    "poster": "https://image.tmdb.org/t/p/w500/jUihkn16SwPPIjuOyo6orHWUep6.jpg"
+  },
+  {
+    "tmdb_id": 422,
+    "media_type": "movie",
+    "title": "8\u00bd",
+    "year": "1963",
+    "poster": "https://image.tmdb.org/t/p/w500/23VIf7zNxAgaXwIlvzd3IvOd9sY.jpg"
+  },
+  {
+    "tmdb_id": 181886,
+    "media_type": "movie",
+    "title": "Enemy",
+    "year": "2014",
+    "poster": "https://image.tmdb.org/t/p/w500/vf40tyDRKZsBmaLsYeopzfFLzLx.jpg"
+  },
+  {
+    "tmdb_id": 985,
+    "media_type": "movie",
+    "title": "Eraserhead",
+    "year": "1977",
+    "poster": "https://image.tmdb.org/t/p/w500/mxveW3mGVc0DzLdOmtkZsgd7c3B.jpg"
+  },
+  {
+    "tmdb_id": 1137350,
+    "media_type": "movie",
+    "title": "The Phoenician Scheme",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/u2jxeYLXTYfu0bqJmnLGIgZswib.jpg"
+  },
+  {
+    "tmdb_id": 11013,
+    "media_type": "movie",
+    "title": "Secretary",
+    "year": "2002",
+    "poster": "https://image.tmdb.org/t/p/w500/8mHdYNKCmvjB1r87waCtEi9nvTt.jpg"
+  },
+  {
+    "tmdb_id": 399057,
+    "media_type": "movie",
+    "title": "The Killing of a Sacred Deer",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/e4DGlsc9g0h5AyoyvvAuIRnofN7.jpg"
+  },
+  {
+    "tmdb_id": 1730,
+    "media_type": "movie",
+    "title": "Inland Empire",
+    "year": "2006",
+    "poster": "https://image.tmdb.org/t/p/w500/s5f0FbVAABEnJYKaApWORTxhiFC.jpg"
+  },
+  {
+    "tmdb_id": 381283,
+    "media_type": "movie",
+    "title": "mother!",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/fjny9chXPx69ln1LMJxbwi5yHMt.jpg"
+  },
+  {
+    "tmdb_id": 565,
+    "media_type": "movie",
+    "title": "The Ring",
+    "year": "2002",
+    "poster": "https://image.tmdb.org/t/p/w500/AeRpUynJKDpJveklBJipOYrVxCS.jpg"
+  },
+  {
+    "tmdb_id": 49018,
+    "media_type": "movie",
+    "title": "Insidious",
+    "year": "2011",
+    "poster": "https://image.tmdb.org/t/p/w500/1egpmVXuXed58TH2UOnX1nATTrf.jpg"
+  },
+  {
+    "tmdb_id": 493922,
+    "media_type": "movie",
+    "title": "Hereditary",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/4GFPuL14eXi66V96xBWY73Y9PfR.jpg"
+  },
+  {
+    "tmdb_id": 31217,
+    "media_type": "movie",
+    "title": "The Human Condition I: No Greater Love",
+    "year": "1959",
+    "poster": "https://image.tmdb.org/t/p/w500/q7godavx5XEbeVxEeqi4pmiOKdI.jpg"
+  },
+  {
+    "tmdb_id": 93,
+    "media_type": "movie",
+    "title": "Anatomy of a Murder",
+    "year": "1959",
+    "poster": "https://image.tmdb.org/t/p/w500/b2G1QSAwtBv9luhEwErIgSRaU92.jpg"
+  },
+  {
+    "tmdb_id": 62,
+    "media_type": "movie",
+    "title": "2001: A Space Odyssey",
+    "year": "1968",
+    "poster": "https://image.tmdb.org/t/p/w500/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg"
+  },
+  {
+    "tmdb_id": 1381,
+    "media_type": "movie",
+    "title": "The Fountain",
+    "year": "2006",
+    "poster": "https://image.tmdb.org/t/p/w500/4XTf8GuCVLWolubANaKkpk62YPq.jpg"
+  },
+  {
+    "tmdb_id": 82507,
+    "media_type": "movie",
+    "title": "Sinister",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/nzx10sca3arCeYBAomHan4Q6wa1.jpg"
+  },
+  {
+    "tmdb_id": 70523,
+    "media_type": "tv",
+    "title": "Dark",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg"
+  }
+]

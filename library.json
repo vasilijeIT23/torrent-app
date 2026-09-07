@@ -25,6 +25,14 @@
       "tmdb_id": 391
     },
     {
+      "folder": "Adrift (2018)",
+      "path": "movies/Adrift (2018)",
+      "title": "Adrift",
+      "year": "2018",
+      "poster": "https://image.tmdb.org/t/p/w500/5gLDeADaETvwQlQow5szlyuhLbj.jpg",
+      "tmdb_id": 429300
+    },
+    {
       "folder": "Alien (1979)",
       "path": "movies/Alien (1979)",
       "title": "Alien",
@@ -265,6 +273,14 @@
       "tmdb_id": 655
     },
     {
+      "folder": "Pinocchio Unstrung (2026)",
+      "path": "movies/Pinocchio Unstrung (2026)",
+      "title": "Pinocchio: Unstrung",
+      "year": "2026",
+      "poster": "https://image.tmdb.org/t/p/w500/eUJXk3bTvLBi5Zcb0BCedZU7lVL.jpg",
+      "tmdb_id": 1232569
+    },
+    {
       "folder": "Pulp Fiction (1994)",
       "path": "movies/Pulp Fiction (1994)",
       "title": "Pulp Fiction",
@@ -287,6 +303,14 @@
       "year": "1969",
       "poster": "https://image.tmdb.org/t/p/w500/83urUMl04GtwuuGIFpezqzi7n6m.jpg",
       "tmdb_id": 11163
+    },
+    {
+      "folder": "Searching for Sugar Man (2012)",
+      "path": "movies/Searching for Sugar Man (2012)",
+      "title": "Searching for Sugar Man",
+      "year": "2012",
+      "poster": "https://image.tmdb.org/t/p/w500/ucM98HuBHSWmn44oiE83hIDc6VB.jpg",
+      "tmdb_id": 84334
     },
     {
       "folder": "Teddy Bear (1981)",
@@ -375,6 +399,14 @@
       "year": "1988",
       "poster": "https://image.tmdb.org/t/p/w500/zT0mhZqZQJE1gSY5Eg9qcGP4NYo.jpg",
       "tmdb_id": 37136
+    },
+    {
+      "folder": "The Odyssey (2026)",
+      "path": "movies/The Odyssey (2026)",
+      "title": "The Odyssey",
+      "year": "2026",
+      "poster": "https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+      "tmdb_id": 1368337
     },
     {
       "folder": "The Rocky Horror Picture Show (1975)",
@@ -483,12 +515,28 @@
       "tmdb_id": 903
     },
     {
-      "folder": "Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE[TGx]",
-      "path": "shows/Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE[TGx]",
-      "title": "Blue.Eye.Samurai.S01.COMPLETE.1080p.NF.WEB.h264-QUiNTESSENCE",
-      "year": null,
-      "poster": null,
-      "tmdb_id": null
+      "folder": "Blue Eye Samurai (2023)",
+      "path": "shows/Blue Eye Samurai (2023)",
+      "title": "BLUE EYE SAMURAI",
+      "year": "2023",
+      "poster": "https://image.tmdb.org/t/p/w500/fXm3JT4WLQVnwukdvghtAblc1wc.jpg",
+      "tmdb_id": 225180
+    },
+    {
+      "folder": "Breaking Bad (2008)",
+      "path": "shows/Breaking Bad (2008)",
+      "title": "Breaking Bad",
+      "year": "2008",
+      "poster": "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+      "tmdb_id": 1396
+    },
+    {
+      "folder": "Derry Girls (2018)",
+      "path": "shows/Derry Girls (2018)",
+      "title": "Derry Girls",
+      "year": "2018",
+      "poster": "https://image.tmdb.org/t/p/w500/btIm8LOtm2qgHIA2IHmQJvD1Mju.jpg",
+      "tmdb_id": 76148
     },
     {
       "folder": "Fargo (2014)",
@@ -505,6 +553,14 @@
       "year": "2016",
       "poster": "https://image.tmdb.org/t/p/w500/27vEYsRKa3eAniwmoccOoluEXQ1.jpg",
       "tmdb_id": 67070
+    },
+    {
+      "folder": "Game of Thrones (2011)",
+      "path": "shows/Game of Thrones (2011)",
+      "title": "Game of Thrones",
+      "year": "2011",
+      "poster": "https://image.tmdb.org/t/p/w500/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+      "tmdb_id": 1399
     },
     {
       "folder": "House Of The Dragon (2022)",
@@ -579,5 +635,5 @@
       "tmdb_id": 1920
     }
   ],
-  "updated": 1788614141.1715448
+  "updated": 1788723813.8444226
 }
