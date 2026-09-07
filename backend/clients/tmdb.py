@@ -22,6 +22,10 @@ def _img(path):
     return config.TMDB_IMG_BASE + path if path else None
 
 
+def _img185(path):
+    return "https://image.tmdb.org/t/p/w185" + path if path else None
+
+
 def _cached(key, fn):
     now = time.time()
     hit = _cache.get(key)
@@ -47,7 +51,8 @@ def _summary(it, mt=None):
 
 
 def _cast_and_director(credits):
-    cast = [{"name": c.get("name"), "character": c.get("character")}
+    cast = [{"name": c.get("name"), "character": c.get("character"),
+             "photo": _img185(c.get("profile_path"))}
             for c in (credits.get("cast") or [])[:10]]
     director = next((c.get("name") for c in (credits.get("crew") or [])
                      if c.get("job") == "Director"), None)
