@@ -94,7 +94,7 @@ def tv_detail(tv_id):
             "seasons": [
                 {"season_number": s.get("season_number"), "name": s.get("name"),
                  "episode_count": s.get("episode_count"), "air_date": s.get("air_date"),
-                 "poster": _img(s.get("poster_path"))}
+                 "overview": s.get("overview"), "poster": _img(s.get("poster_path"))}
                 for s in it.get("seasons", [])
             ],
         })
@@ -139,3 +139,20 @@ def find_tv(title, year=None):
         return None
     best = next((r for r in results if (r.get("name") or "").lower() == title.lower()), results[0])
     return _summary(best, "tv")
+
+
+def _list(path, media_type, limit=20):
+    data = _get(path)
+    return [_summary(it, media_type) for it in (data.get("results") or [])[:limit]]
+
+
+def browse():
+    def build():
+        return {
+            "popular_movies": _list("/movie/popular", "movie"),
+            "upcoming_movies": _list("/movie/upcoming", "movie"),
+            "popular_tv": _list("/tv/popular", "tv"),
+            "returning_tv": _list("/tv/on_the_air", "tv"),
+            "airing_tv": _list("/tv/airing_today", "tv"),
+        }
+    return _cached("browse", build)

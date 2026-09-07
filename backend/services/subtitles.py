@@ -11,10 +11,17 @@ VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".m4v", ".mov", ".wmv", ".flv", ".webm", "
 
 
 def place(video_file, data, sub_name, lang):
-    """Write the subtitle next to the video: Movie.mkv -> Movie.en.srt"""
+    """Write the subtitle next to the video: Movie.mkv -> Movie.en.srt.
+    If that language already exists, add a numeric suffix (Movie.en2.srt, .en3, ...)
+    so multiple versions per language are kept instead of overwritten."""
     base = os.path.splitext(video_file)[0]
     ext = os.path.splitext(sub_name)[1] or ".srt"
     out = f"{base}.{lang}{ext}"
+    if os.path.exists(out):
+        n = 2
+        while os.path.exists(f"{base}.{lang}{n}{ext}"):
+            n += 1
+        out = f"{base}.{lang}{n}{ext}"
     with open(out, "wb") as f:
         f.write(data)
     return out

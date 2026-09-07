@@ -10,6 +10,13 @@ def _guard():
     return None
 
 
+@bp.get("/discover/browse")
+def discover_browse():
+    if (g := _guard()):
+        return g
+    return jsonify(tmdb.browse())
+
+
 @bp.get("/discover/search")
 def discover_search():
     if (g := _guard()):
