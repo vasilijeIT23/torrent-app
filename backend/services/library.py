@@ -12,9 +12,10 @@ from backend import config
 from backend.core.paths import safe_remote_path
 from backend.clients import tmdb
 from backend.core import naming
+from backend.services import subtitles
 
 _FOLDER_RE = re.compile(r"^(.*?)\((\d{4})\)")
-_EP_RE = re.compile(r"[Ss](\d{1,2})[Ee](\d{1,2})")
+_EP_RE = re.compile(r"[Ss](\d{1,2})[Ee](\d{1,3})(?!\d)")
 _JUNK_RE = re.compile(
     r"\b(19\d\d|20\d\d|1080p|720p|2160p|4k|bluray|web[- ]?dl|webrip|hdrip|"
     r"brrip|x264|x265|hevc|remux|dvdrip|unrated|extended|proper|repack)\b", re.IGNORECASE)
@@ -246,15 +247,23 @@ def _normalize(sub, kind, entry):
     return {**entry, "folder": canon, "path": os.path.join(sub, canon)}
 
 
-def scan_and_cache(force=False):
+def scan_and_cache(force=False, migrate_subs=True):
+    """migrate_subs=False skips the one-off subtitle rename (a full-share walk) so
+    request-path scans like delete() stay fast; background refreshes do it."""
     _fold_loose_files("movies")
     _fold_loose_files("shows")
     cache = _load_cache()
+    subs_renamed = cache.get("subs_renamed", False)
+    if not subs_renamed and migrate_subs:
+        # one-off: Movie.en2.srt -> Movie.2.en.srt so Jellyfin sees the language;
+        # only marked done after a clean run on a visible share
+        subs_renamed = all([subtitles.upgrade_numbered_tree(os.path.join(config.REMOTE_DIR, sub))
+                            for sub in ("movies", "shows")])
     prev_m = {e["folder"]: e for e in cache.get("movies", [])}
     prev_s = {e["folder"]: e for e in cache.get("shows", [])}
     movies = [_normalize("movies", "movie", e) for e in _scan_kind("movies", "movie", prev_m, force)]
     shows = [_normalize("shows", "tv", e) for e in _scan_kind("shows", "tv", prev_s, force)]
-    cache = {"movies": movies, "shows": shows, "updated": time.time()}
+    cache = {"movies": movies, "shows": shows, "updated": time.time(), "subs_renamed": subs_renamed}
     _save_cache(cache)
     return cache
 
@@ -276,6 +285,25 @@ def present_episodes(show_folder):
     return present
 
 
+def find_episode_video(show_folder, season, episode):
+    """Largest video under the show folder tagged SxxEyy for this episode
+    (largest so a stray sample file never wins)."""
+    base = safe_remote_path(os.path.join("shows", show_folder))
+    best, best_size = None, -1
+    if os.path.isdir(base):
+        for root, _, files in os.walk(base):
+            for fn in files:
+                if os.path.splitext(fn)[1].lower() not in VIDEO_EXTS:
+                    continue
+                m = _EP_RE.search(fn)
+                if m and int(m.group(1)) == season and int(m.group(2)) == episode:
+                    fp = os.path.join(root, fn)
+                    sz = os.path.getsize(fp)
+                    if sz > best_size:
+                        best, best_size = fp, sz
+    return os.path.relpath(best, config.REMOTE_DIR) if best else None
+
+
 def find_movie_video(movie_folder):
     base = safe_remote_path(os.path.join("movies", movie_folder))
     if os.path.isdir(base):
@@ -294,4 +322,4 @@ def delete(rel_path):
         shutil.rmtree(full)
     else:
         os.remove(full)
-    scan_and_cache()   # keep the cache in sync after a delete
+    scan_and_cache(migrate_subs=False)   # keep the cache in sync after a delete

@@ -63,7 +63,10 @@ def query_from_filename(name):
     return " ".join(name.split()).strip()
 
 
-def search(query=None, languages=None, moviehash=None, season=None, episode=None, tmdb_id=None, imdb_id=None, limit=20):
+def search(query=None, languages=None, moviehash=None, season=None, episode=None, tmdb_id=None, imdb_id=None,
+           parent_tmdb_id=None, limit=20):
+    """tmdb_id is a movie's or a single episode's id; for a show's episodes pass the
+    show's id as parent_tmdb_id together with season/episode."""
     params = {"languages": languages or config.SUBS_LANG}
     if query:
         params["query"] = query
@@ -71,6 +74,8 @@ def search(query=None, languages=None, moviehash=None, season=None, episode=None
         params["moviehash"] = moviehash
     if tmdb_id:
         params["tmdb_id"] = tmdb_id
+    if parent_tmdb_id:
+        params["parent_tmdb_id"] = parent_tmdb_id
     if imdb_id:
         params["imdb_id"] = imdb_id
     if season is not None:

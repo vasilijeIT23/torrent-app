@@ -46,3 +46,10 @@ def discover_tv_season(tv_id, season_number):
     if (g := _guard()):
         return g
     return jsonify(tmdb.tv_season(tv_id, season_number))
+
+
+@bp.get("/discover/tv/<int:tv_id>/season/<int:season_number>/episode/<int:episode_number>")
+def discover_tv_episode(tv_id, season_number, episode_number):
+    if (g := _guard()):
+        return g
+    return jsonify(tmdb.tv_episode(tv_id, season_number, episode_number))

@@ -34,6 +34,16 @@ def library_show_episodes():
     return jsonify(library.present_episodes(folder))
 
 
+@bp.get("/library/show/episode/video")
+def library_episode_video():
+    folder = request.args.get("folder", "")
+    season = request.args.get("season", type=int)
+    episode = request.args.get("episode", type=int)
+    if not folder or season is None or episode is None:
+        return jsonify(error="folder, season and episode required"), 400
+    return jsonify(path=library.find_episode_video(folder, season, episode))
+
+
 @bp.get("/library/movie/video")
 def library_movie_video():
     folder = request.args.get("folder", "")

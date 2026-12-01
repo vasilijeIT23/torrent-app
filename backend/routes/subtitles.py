@@ -16,8 +16,11 @@ def subtitles_search():
     season = request.args.get("season", type=int)
     episode = request.args.get("episode", type=int)
     tmdb_id = request.args.get("tmdb_id", type=int)
-    return jsonify(opensubtitles.search(query=q, languages=lang, tmdb_id=tmdb_id,
-                                        season=season, episode=episode))
+    parent_tmdb_id = request.args.get("parent_tmdb_id", type=int)
+    video_path = request.args.get("video_path")
+    return jsonify(subs.search(query=q, languages=lang, tmdb_id=tmdb_id,
+                               parent_tmdb_id=parent_tmdb_id, season=season,
+                               episode=episode, video_path=video_path))
 
 
 @bp.post("/subtitles/download")

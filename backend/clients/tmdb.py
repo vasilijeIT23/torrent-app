@@ -50,10 +50,14 @@ def _summary(it, mt=None):
     }
 
 
-def _cast_and_director(credits):
-    cast = [{"name": c.get("name"), "character": c.get("character"),
+def _people(people, limit=10):
+    return [{"name": c.get("name"), "character": c.get("character"),
              "photo": _img185(c.get("profile_path"))}
-            for c in (credits.get("cast") or [])[:10]]
+            for c in (people or [])[:limit]]
+
+
+def _cast_and_director(credits):
+    cast = _people(credits.get("cast"))
     director = next((c.get("name") for c in (credits.get("crew") or [])
                      if c.get("job") == "Director"), None)
     return cast, director
@@ -120,6 +124,30 @@ def tv_season(tv_id, season_number):
             ],
         }
     return _cached(f"tv:{tv_id}:s:{season_number}", fetch)
+
+
+def tv_episode(tv_id, season_number, episode_number):
+    def fetch():
+        it = _get(f"/tv/{tv_id}/season/{season_number}/episode/{episode_number}",
+                  append_to_response="credits")
+        credits = it.get("credits") or {}
+        cast, director = _cast_and_director(credits)
+        return {
+            "id": it.get("id"),
+            "show_id": tv_id,
+            "season_number": it.get("season_number"),
+            "episode_number": it.get("episode_number"),
+            "title": it.get("name"),
+            "overview": it.get("overview"),
+            "air_date": it.get("air_date"),
+            "runtime": it.get("runtime"),
+            "rating": it.get("vote_average"),
+            "still": _img(it.get("still_path")),
+            "director": director,
+            "cast": cast,
+            "guest_stars": _people(credits.get("guest_stars") or it.get("guest_stars")),
+        }
+    return _cached(f"tv:{tv_id}:s:{season_number}:e:{episode_number}", fetch)
 
 
 def find_movie(title, year=None):
