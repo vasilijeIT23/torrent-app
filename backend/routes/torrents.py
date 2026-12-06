@@ -158,7 +158,7 @@ def torrents_start():
 
     if not magnet and not torrent_url:
         return jsonify(error="provide magnetUrl or downloadUrl"), 400
-    infohash = _add_and_hash(add_data, magnet, torrent_url)
+    infohash, _ = _add_and_hash(add_data, magnet, torrent_url)
 
     if infohash:
         try:
@@ -170,6 +170,7 @@ def torrents_start():
             rec = st.get(infohash, {})
             rec["meta"] = meta
             rec.setdefault("transfer", "downloading")
+            rec.pop("picker_added", None)   # started for real: /torrents/discard must leave it alone
             st[infohash] = rec
             state_mod.save_state(st)
 
@@ -234,7 +235,8 @@ def _drop_without_metadata(infohash, only_stopped):
 
 
 def _add_and_hash(add_data, magnet, torrent_url, inspect=False):
-    """Add a torrent to qBittorrent and return its infohash.
+    """Add a torrent to qBittorrent; returns (infohash, new) -- new = it wasn't
+    in qBittorrent before (one dropped for lacking metadata counts as new).
 
     inspect=True adds it without downloading anything, so the file list can be
     picked first: a .torrent is added stopped (its file list is already in it), a
@@ -247,17 +249,19 @@ def _add_and_hash(add_data, magnet, torrent_url, inspect=False):
             # inspect leaves a magnet that is still fetching alone; a real start needs a
             # fresh add, or the stop-at-metadata condition would halt it again
             _drop_without_metadata(infohash, only_stopped=inspect)
+        new = not (infohash and qbittorrent.get(infohash))
         data = dict(add_data, urls=src)
         if inspect:
             data["stopCondition"] = "MetadataReceived"
         qbittorrent.add(data)
-        return infohash
+        return infohash, new
     if kind == "file":
         infohash = torrentid.infohash_from_torrent(src)
+        new = not qbittorrent.get(infohash)
         data = dict(add_data, paused="true", stopped="true") if inspect else add_data
         qbittorrent.add(data, files={"torrents": ("file.torrent", src)})
-        return infohash
-    return None
+        return infohash, new
+    return None, False
 
 
 def _files_payload(infohash, files):
@@ -282,7 +286,7 @@ def torrents_inspect():
 
     if not magnet and not torrent_url:
         return jsonify(error="provide magnetUrl or downloadUrl"), 400
-    infohash = _add_and_hash(add_data, magnet, torrent_url, inspect=True)
+    infohash, new = _add_and_hash(add_data, magnet, torrent_url, inspect=True)
     if not infohash:
         return jsonify(error="could not determine torrent infohash"), 400
 
@@ -290,7 +294,11 @@ def torrents_inspect():
         st = state_mod.load_state()
         rec = st.get(infohash, {})
         rec["meta"] = meta
-        rec["transfer"] = "inspecting"
+        if new:
+            # only the picker has it so far: Cancel may remove it again (/torrents/discard).
+            # A torrent that was already there keeps its state (e.g. done stays done).
+            rec["transfer"] = "inspecting"
+            rec["picker_added"] = True
         st[infohash] = rec
         state_mod.save_state(st)
 
@@ -342,10 +350,35 @@ def torrents_commit():
         st = state_mod.load_state()
         rec = st.get(h, {})
         rec["transfer"] = "downloading"
+        rec.pop("picker_added", None)
         st[h] = rec
         state_mod.save_state(st)
 
     return jsonify(status="started", hash=h, downloading=len(keep), skipped=len(unwanted))
+
+
+@bp.post("/torrents/discard")
+def torrents_discard():
+    """File picker cancelled: remove the torrent again, but only if the picker added it
+    and nothing has been downloaded -- one that was already in qBittorrent, or has been
+    started since, is kept."""
+    data = request.get_json(silent=True) or {}
+    h = (data.get("hash") or "").strip().lower()
+    if not h:
+        return jsonify(error="hash required"), 400
+    with state_mod.state_lock():
+        if not state_mod.load_state().get(h, {}).get("picker_added"):
+            return jsonify(status="kept")
+    t = qbittorrent.get(h)
+    if t and (t.get("downloaded") or 0) > 0:
+        return jsonify(status="kept")
+    if t:
+        qbittorrent.delete(h, True)
+    with state_mod.state_lock():
+        st = state_mod.load_state()
+        if st.pop(h, None) is not None:
+            state_mod.save_state(st)
+    return jsonify(status="removed")
 
 
 @bp.post("/torrents/remove")
