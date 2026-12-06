@@ -36,6 +36,21 @@ def _subs_hint(name):
     return any(k in low for k in _SUB_HINT)
 
 
+def _indexer_ids():
+    """?exclude_indexers=2,4 (the providers the app has switched off) -> ids of the
+    remaining Prowlarr indexers to search; None = search all of them."""
+    raw = request.args.get("exclude_indexers", "")
+    excluded = {int(x) for x in raw.split(",") if x.strip().isdigit()}
+    if not excluded:
+        return None
+    return [i["id"] for i in prowlarr.indexers() if i["id"] not in excluded]
+
+
+@bp.get("/torrents/indexers")
+def torrents_indexers():
+    return jsonify(sorted(prowlarr.indexers(), key=lambda i: (i["name"] or "").lower()))
+
+
 @bp.get("/torrents/search")
 def torrents_search():
     """Targeted search driven by TMDB metadata (title/year, or show + season/episode)."""
@@ -56,8 +71,12 @@ def torrents_search():
     else:
         query = title
 
+    indexer_ids = _indexer_ids()
+    if indexer_ids == []:
+        return jsonify(query=query, results=[])
+
     results = []
-    for it in prowlarr.search(query):
+    for it in prowlarr.search(query, indexer_ids=indexer_ids):
         if it.get("protocol") and it["protocol"] != "torrent":
             continue
         name = it.get("title") or ""
@@ -157,7 +176,7 @@ def torrents_start():
     return jsonify(status="added", hash=infohash, dest=tags or "root")
 
 
-_INSPECT_TIMEOUT = 20  # seconds to wait for magnet metadata
+_INSPECT_WAIT = 10  # seconds inspect waits for a magnet's file list; the app then polls /torrents/files
 
 
 def _meta_from(data):
@@ -174,72 +193,110 @@ def _dest_tag(meta, data):
     return dest if dest in config.DESTINATIONS else ""
 
 
-def _add_via_magnet(add_data, magnet):
-    add_data["urls"] = magnet
-    qbittorrent.add(add_data)
-    return torrentid.infohash_from_magnet(magnet)
-
-
-def _add_and_hash(add_data, magnet, torrent_url):
-    """Add a torrent to qBittorrent and return its infohash.
+def _resolve(magnet, torrent_url):
+    """What to hand qBittorrent: ("magnet", link), ("file", torrent bytes) or (None, None).
 
     Prowlarr wraps most indexers' downloads in a proxy http URL that may either
-    return .torrent bytes OR 302-redirect to a real magnet:. And its magnetUrl
-    field is usually that same proxy, not a raw magnet. So: use a real magnet if
-    we already have one; otherwise fetch the proxy WITHOUT following redirects and
-    branch on what comes back."""
+    return .torrent bytes OR redirect to a real magnet: (The Pirate Bay always does).
+    And its magnetUrl field is usually that same proxy, not a raw magnet. So: use a
+    real magnet if we already have one; otherwise fetch the proxy WITHOUT following
+    redirects and branch on what comes back."""
     if magnet and magnet.startswith("magnet:"):
-        return _add_via_magnet(add_data, magnet)
-
+        return "magnet", magnet
     url = torrent_url or magnet
     if not url:
-        return None
-
+        return None, None
     r = requests.get(url, timeout=30, allow_redirects=False)
-    # redirect to a magnet: -> add by magnet
     if r.is_redirect or r.status_code in (301, 302, 303, 307, 308):
         location = r.headers.get("Location", "")
         if location.startswith("magnet:"):
-            return _add_via_magnet(add_data, location)
+            return "magnet", location
         # redirect to another http(s) location -> follow it once for the torrent
         r = requests.get(location, timeout=30)
     r.raise_for_status()
-    infohash = torrentid.infohash_from_torrent(r.content)
-    qbittorrent.add(add_data, files={"torrents": ("file.torrent", r.content)})
-    return infohash
+    return "file", r.content
+
+
+def _drop_without_metadata(infohash, only_stopped):
+    """Remove an earlier add of this magnet that never got its file list, so it can be
+    added again with the right start mode (e.g. one a previous inspect left stopped,
+    which would never fetch it). Nothing is lost: no metadata means no data yet."""
+    t = qbittorrent.get(infohash)
+    if not t or t.get("has_metadata", True):
+        return
+    if only_stopped and not (t.get("state") or "").startswith(("stopped", "paused")):
+        return
+    qbittorrent.delete(infohash, False)
+    for _ in range(20):   # deleting is async; re-adding too early would just 409
+        if not qbittorrent.get(infohash):
+            return
+        time.sleep(0.25)
+
+
+def _add_and_hash(add_data, magnet, torrent_url, inspect=False):
+    """Add a torrent to qBittorrent and return its infohash.
+
+    inspect=True adds it without downloading anything, so the file list can be
+    picked first: a .torrent is added stopped (its file list is already in it), a
+    magnet runs until its metadata arrives and then stops -- a stopped magnet never
+    talks to peers, so it would never get a file list."""
+    kind, src = _resolve(magnet, torrent_url)
+    if kind == "magnet":
+        infohash = torrentid.infohash_from_magnet(src)
+        if infohash:
+            # inspect leaves a magnet that is still fetching alone; a real start needs a
+            # fresh add, or the stop-at-metadata condition would halt it again
+            _drop_without_metadata(infohash, only_stopped=inspect)
+        data = dict(add_data, urls=src)
+        if inspect:
+            data["stopCondition"] = "MetadataReceived"
+        qbittorrent.add(data)
+        return infohash
+    if kind == "file":
+        infohash = torrentid.infohash_from_torrent(src)
+        data = dict(add_data, paused="true", stopped="true") if inspect else add_data
+        qbittorrent.add(data, files={"torrents": ("file.torrent", src)})
+        return infohash
+    return None
+
+
+def _files_payload(infohash, files):
+    return {"hash": infohash, "ready": bool(files),
+            "files": [{"id": i, "name": f.get("name"), "size": f.get("size")}
+                      for i, f in enumerate(files)]}
 
 
 @bp.post("/torrents/inspect")
 def torrents_inspect():
-    """Add the torrent paused, wait for its file list, and return it (nothing pre-selected)."""
+    """Add the torrent without downloading, wait briefly for its file list, and return
+    it (nothing pre-selected). ready=False: keep polling /torrents/files."""
     data = request.get_json(silent=True) or {}
     magnet = data.get("magnetUrl")
     torrent_url = data.get("downloadUrl")
     meta = _meta_from(data)
     tag = _dest_tag(meta, data)
 
-    add_data = {"category": config.QBIT_CATEGORY, "paused": "true", "stopped": "true"}
+    add_data = {"category": config.QBIT_CATEGORY}
     if tag:
         add_data["tags"] = tag
 
     if not magnet and not torrent_url:
         return jsonify(error="provide magnetUrl or downloadUrl"), 400
-    infohash = _add_and_hash(add_data, magnet, torrent_url)
+    infohash = _add_and_hash(add_data, magnet, torrent_url, inspect=True)
     if not infohash:
         return jsonify(error="could not determine torrent infohash"), 400
 
-    if infohash:
-        with state_mod.state_lock():
-            st = state_mod.load_state()
-            rec = st.get(infohash, {})
-            rec["meta"] = meta
-            rec["transfer"] = "inspecting"
-            st[infohash] = rec
-            state_mod.save_state(st)
+    with state_mod.state_lock():
+        st = state_mod.load_state()
+        rec = st.get(infohash, {})
+        rec["meta"] = meta
+        rec["transfer"] = "inspecting"
+        st[infohash] = rec
+        state_mod.save_state(st)
 
-    # wait for metadata (magnets need peers first)
+    # magnets need peers before they have a file list
     files = []
-    for _ in range(_INSPECT_TIMEOUT):
+    for _ in range(_INSPECT_WAIT):
         try:
             files = qbittorrent.files(infohash)
         except Exception:
@@ -247,12 +304,18 @@ def torrents_inspect():
         if files:
             break
         time.sleep(1)
+    return jsonify(_files_payload(infohash, files))
 
-    if not files:
-        return jsonify(hash=infohash, ready=False, files=[])
 
-    out = [{"id": i, "name": f.get("name"), "size": f.get("size")} for i, f in enumerate(files)]
-    return jsonify(hash=infohash, ready=True, files=out)
+@bp.get("/torrents/files")
+def torrents_files():
+    """The file list of an inspected torrent, once its metadata has arrived."""
+    h = request.args.get("hash", "").strip().lower()
+    if not h:
+        return jsonify(error="missing hash"), 400
+    if not qbittorrent.get(h):
+        return jsonify(error="torrent is no longer in qBittorrent"), 404
+    return jsonify(_files_payload(h, qbittorrent.files(h)))
 
 
 @bp.post("/torrents/commit")

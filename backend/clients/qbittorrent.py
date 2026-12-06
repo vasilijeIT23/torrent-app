@@ -42,6 +42,12 @@ def info(category):
     return request("GET", "/api/v2/torrents/info", params={"category": category}).json()
 
 
+def get(hashval):
+    """The torrent's info dict, or None if qBittorrent doesn't have it."""
+    found = request("GET", "/api/v2/torrents/info", params={"hashes": hashval}).json()
+    return found[0] if found else None
+
+
 def files(hashval):
     return request("GET", "/api/v2/torrents/files", params={"hash": hashval}).json()
 
